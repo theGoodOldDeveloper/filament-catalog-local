@@ -1,11 +1,15 @@
-// The process-wide catalogue (src/server/catalogdb/index.ts): one per process, built from the environment on first use, built again
-// when the address or the cache folder changes. The network is a stand-in `fetch`; the cache folder is a temporary one.
+// The process-wide catalogue (src/server/catalogdb/index.ts): one per process, built from the settings (the address and the on/off
+// switch, both in the settings table) on first use, built again when the address, the switch or the cache folder changes. The
+// network is a stand-in `fetch`; the database and its cache folder are temporary ones.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_SPOOLMANDB_URL } from "@/config/env";
+import { CATALOG_ADDRESS_DEFAULT } from "@/lib/app-settings";
 import { getCatalog, resetCatalog } from "@/server/catalogdb";
+import { catalogUrl } from "@/server/catalogdb/index";
+import { saveCatalogAddress, saveCatalogEnabled } from "@/server/app-settings";
+import { setSetting } from "@/server/settings";
 import { jsonResponse } from "./catalogdb-helpers";
 
 const LIST = JSON.stringify([
@@ -39,18 +43,27 @@ const stubFetch = (answer: () => Response | Promise<Response> = () => jsonRespon
 };
 
 describe("one catalogue per process", () => {
-  it("the same environment gives the very same catalogue", () => {
+  it("the same settings give the very same catalogue", () => {
     expect(getCatalog()).toBe(getCatalog());
   });
 
   it("a changed address builds a new one", () => {
-    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", "https://one.example.test/f.json");
+    saveCatalogAddress("https://one.example.test/f.json");
     const one = getCatalog();
     expect(getCatalog()).toBe(one);
-    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", "https://two.example.test/f.json");
+    saveCatalogAddress("https://two.example.test/f.json");
     const two = getCatalog();
     expect(two).not.toBe(one);
     expect(getCatalog()).toBe(two);
+  });
+
+  it("switching the catalogue off and on again builds a new one each time", () => {
+    const on = getCatalog();
+    saveCatalogEnabled(false);
+    const off = getCatalog();
+    expect(off).not.toBe(on);
+    saveCatalogEnabled(true);
+    expect(getCatalog()).not.toBe(off);
   });
 
   it("a changed database file (and so a changed cache folder) builds a new one", () => {
@@ -85,33 +98,44 @@ describe("one catalogue per process", () => {
 
 describe("what it is built from", () => {
   it("the default address is the SpoolmanDB list", async () => {
-    expect(DEFAULT_SPOOLMANDB_URL).toBe("https://donkie.github.io/SpoolmanDB/filaments.json");
-    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", undefined as unknown as string);
+    expect(CATALOG_ADDRESS_DEFAULT).toBe("https://donkie.github.io/SpoolmanDB/filaments.json");
     const calls = stubFetch();
     const s = await getCatalog().load();
     expect(s.status).toBe("ok");
     expect(s.index.entries).toHaveLength(3);
-    expect(calls).toEqual([DEFAULT_SPOOLMANDB_URL]);
+    expect(calls).toEqual([CATALOG_ADDRESS_DEFAULT]);
   });
 
-  it("the address of the environment is the one asked", async () => {
-    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", "https://mirror.example.test/list.json");
+  it("the address saved in the settings is the one asked", async () => {
+    saveCatalogAddress("https://mirror.example.test/list.json");
     const calls = stubFetch();
     await getCatalog().load();
     expect(calls).toEqual(["https://mirror.example.test/list.json"]);
   });
 
-  it.each(["", "  ", "off", " OFF "])(
-    "an empty or off address (%j) switches it off: disabled, and nothing is requested or written",
-    async (value) => {
-      vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", value);
-      const calls = stubFetch();
-      const s = await getCatalog().load();
-      expect(s).toMatchObject({ status: "disabled", fetchedAt: null });
-      expect(calls).toEqual([]);
-      expect(fs.existsSync(path.join(tmp, "data"))).toBe(false);
-    },
-  );
+  it("a switched-off catalogue is disabled: nothing is requested or written to the cache folder", async () => {
+    saveCatalogEnabled(false);
+    expect(catalogUrl()).toBe("");
+    const calls = stubFetch();
+    const s = await getCatalog().load();
+    expect(s).toMatchObject({ status: "disabled", fetchedAt: null });
+    expect(calls).toEqual([]);
+    expect(fs.existsSync(path.join(tmp, "data", "cache"))).toBe(false);
+  });
+
+  it("the switch keeps the saved address: it is used again when the catalogue is switched on", async () => {
+    saveCatalogAddress("https://mirror.example.test/list.json");
+    saveCatalogEnabled(false);
+    saveCatalogEnabled(true);
+    expect(catalogUrl()).toBe("https://mirror.example.test/list.json");
+  });
+
+  it("the environment variable of the old setting is not read: the saved address decides", async () => {
+    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", "https://old.example.test/list.json");
+    const calls = stubFetch();
+    await getCatalog().load();
+    expect(calls).toEqual([CATALOG_ADDRESS_DEFAULT]);
+  });
 
   it("a second load is answered from memory, and the copy is on disk next to the database file", async () => {
     const calls = stubFetch();
@@ -147,9 +171,74 @@ describe("what it is built from", () => {
   });
 });
 
+describe("the retired variable and an address written by hand", () => {
+  it("the retired variable is named once in the log, and its value is never logged", async () => {
+    const secret = "https://mirror.example.test/list.json?token=VALUE-THAT-MUST-NOT-APPEAR";
+    vi.stubEnv("FILAMENT_CATALOG_SPOOLMANDB_URL", secret);
+    // a fresh copy of the module, so the once-per-process flag starts unset
+    vi.resetModules();
+    const { log } = await import("@/lib/log");
+    const warn = vi.spyOn(log, "warn");
+    const { catalogUrl } = await import("@/server/catalogdb/index");
+    catalogUrl();
+    catalogUrl();
+    const retired = warn.mock.calls.filter((c) => c[0] === "config.retired_env_ignored");
+    expect(retired).toHaveLength(1);
+    const logged = JSON.stringify(warn.mock.calls);
+    expect(logged).toContain("FILAMENT_CATALOG_SPOOLMANDB_URL");
+    expect(logged).not.toContain("VALUE-THAT-MUST-NOT-APPEAR");
+    expect(logged).not.toContain("mirror.example.test");
+  });
+
+  it("an address written into the database by hand, past the check, is never requested", async () => {
+    const bad = "http://mirror.example.test/list.json";
+    setSetting("catalog_address", bad);
+    const calls = stubFetch();
+    const s = await getCatalog().load();
+    expect(calls).not.toContain(bad);
+    expect(calls).toEqual([CATALOG_ADDRESS_DEFAULT]);
+    expect(s.status).toBe("ok");
+  });
+});
+
 describe("the tests never reach the network", () => {
   it("with the global fetch as the test setup leaves it (it refuses), the answer is unavailable, not a throw", async () => {
     const s = await getCatalog().load();
     expect(s).toMatchObject({ status: "unavailable", reason: "network" });
+  });
+});
+
+// The cache lifetime (the advanced settings) is read on each call: the same catalogue while it is unchanged, a new one once it
+// is changed, so the new lifetime is in effect at the next load.
+describe("the cache lifetime is part of the holder comparison", () => {
+  it("keeps the catalogue while the lifetime is unchanged and builds a new one once it changes", () => {
+    const first = getCatalog();
+    expect(getCatalog()).toBe(first);
+    setSetting("cache_ttl_hours", "48");
+    const second = getCatalog();
+    expect(second).not.toBe(first);
+    expect(getCatalog()).toBe(second);
+    setSetting("cache_ttl_hours", "24");
+    expect(getCatalog()).not.toBe(second);
+  });
+});
+
+describe("the stored lifetime decides when a copy is stale", () => {
+  it("within the lifetime the copy is kept; past it the list is downloaded again", async () => {
+    setSetting("cache_ttl_hours", "1");
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-06-01T10:00:00Z"));
+      const calls = stubFetch();
+      await getCatalog().load();
+      vi.setSystemTime(new Date("2026-06-01T10:30:00Z"));
+      await getCatalog().load();
+      expect(calls).toHaveLength(1);
+      vi.setSystemTime(new Date("2026-06-01T11:30:00Z"));
+      await getCatalog().load();
+      expect(calls).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

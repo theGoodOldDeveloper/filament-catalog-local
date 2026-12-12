@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db/client";
 import { DEFAULT_LOCALE, tFor, type TFn } from "@/i18n/core";
 import { FIELD_BY_SNAKE, ORIGINS, type Origin } from "@/lib/fields";
@@ -17,7 +18,9 @@ import {
 } from "../profiles";
 import { reindexProfile } from "../search";
 import { storedT } from "../settings";
+import { getSystemCurrency } from "../system-currency";
 import { nextSpoolCode, syncSpoolDrying } from "../stock";
+import { createPrint } from "../stock/prints";
 import { skipUncertain, type BulkImportReport } from "./import-csv";
 import { exportFileSchema } from "./import-schema";
 
@@ -190,8 +193,15 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
     // purchase is whole-or-nothing, and a spool imported without its purchase would be imported a second time (now linked to
     // the purchase) when the same file is imported again after the uncertain profile has been resolved.
     const skippedItems = new Set<number>();
+    // a purchase in another currency than the system currency is refused, not converted (the same whole-or-nothing rule as above)
+    const system = getSystemCurrency(tx);
     for (const pu of data.purchases) {
       if (!pu.items.length) continue;
+      if (pu.currency !== system) {
+        for (const i of pu.items) skippedItems.add(i.ref);
+        report.errors.push(t("import.error.purchaseCurrency", { ref: pu.ref, currency: pu.currency, system }));
+        continue;
+      }
       if (pu.items.some((i) => resolveProfile(i.profile_ref) === undefined)) {
         for (const i of pu.items) skippedItems.add(i.ref);
         report.errors.push(t("import.error.purchaseSkipped", { ref: pu.ref }));
@@ -255,6 +265,37 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
         .all()
         .map((s) => s.code),
     );
+    // The prints of the file, by their ref in it. A print is written when the first of its events is written (lazily), so a
+    // spool that is left out does not leave a print behind.
+    const printDefs = new Map(data.prints.map((p) => [p.ref, p] as const));
+    const printIdOf = new Map<number, number>();
+    const printFor = (e: { print_ref?: number | null; note?: string | null }): number => {
+      const ref = e.print_ref ?? null;
+      const def = ref === null ? undefined : printDefs.get(ref);
+      if (ref !== null && def) {
+        const known = printIdOf.get(ref);
+        if (known !== undefined) return known;
+        // the printer by its name: a name that no printer profile has here is none
+        const printerRow = def.printer
+          ? tx
+              .select({ id: schema.printerProfiles.id })
+              .from(schema.printerProfiles)
+              .where(eq(schema.printerProfiles.name, def.printer))
+              .get()
+          : undefined;
+        const id = createPrint(tx, {
+          name: def.name ?? "",
+          note: def.note ?? null,
+          failed: def.failed,
+          // a file that names no printer key gets the default (the only printer); a file that says null keeps none
+          printerProfileId: def.printer === undefined ? undefined : (printerRow?.id ?? null),
+        });
+        printIdOf.set(ref, id);
+        return id;
+      }
+      // an event of an older export (or one whose print is not in the file): one print per event, named by its note
+      return createPrint(tx, { name: e.note ?? "", note: null, failed: false });
+    };
     for (const s of data.spools) {
       // The spools of a purchase that was left out stay out, whatever profile they belong to.
       if (s.purchase_item_ref != null && skippedItems.has(s.purchase_item_ref)) continue;
@@ -286,7 +327,8 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
         })
         .returning({ id: schema.spools.id })
         .get();
-      for (const e of s.events)
+      for (const e of s.events) {
+        const printed = e.type === "print_use";
         tx.insert(schema.spoolEvents)
           .values({
             spoolId: sr.id,
@@ -297,9 +339,11 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
             isEstimate: e.is_estimate,
             dryTempC: e.dry_temp_c ?? null,
             dryHours: e.dry_hours ?? null,
-            note: e.note ?? null,
+            note: printed ? null : (e.note ?? null),
+            printId: printed ? printFor(e) : null,
           })
           .run();
+      }
       // the drying cache is derived from the events just written (an old export has no such columns: it is not read)
       syncSpoolDrying(sr.id, tx);
       report.spools++;
