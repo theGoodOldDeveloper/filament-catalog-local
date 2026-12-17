@@ -10,9 +10,19 @@ export {
   syncSpoolDrying,
   updateSpool,
 } from "./spools";
-export { createPurchase, deletePurchase, listPurchases, purchaseInput, purchaseItemInput } from "./purchases";
+export {
+  countPurchases,
+  createPurchase,
+  deletePurchase,
+  listPurchases,
+  listPurchasesPage,
+  purchaseInput,
+  purchaseItemInput,
+} from "./purchases";
 export type { PurchaseCreated, PurchaseInput } from "./purchases";
 export { applyPurchaseUpdate, loadPurchaseEdit, planPurchaseUpdate, purchaseUpdateInput, spoolIsTouched } from "./purchase-update";
+export { listPurchaseSuggestions } from "./purchase-suggestions";
+export type { PurchaseSuggestions } from "./purchase-suggestions";
 export type {
   BlockReason,
   CostSnap,
