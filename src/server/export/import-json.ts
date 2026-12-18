@@ -2,13 +2,14 @@ import { eq } from "drizzle-orm";
 import { getDb, schema } from "@/db/client";
 import { DEFAULT_LOCALE, tFor, type TFn } from "@/i18n/core";
 import { FIELD_BY_SNAKE, ORIGINS, type Origin } from "@/lib/fields";
+import { isHttpUrl, SHOP_URL_MAX } from "@/lib/normalize";
 import { errFields, log } from "@/lib/log";
 import { translateError } from "@/i18n/errors";
 import { audit } from "../audit";
 import { matchProfile } from "../match";
 import {
-  addNote,
-  addSource,
+  insertNote,
+  insertSource,
   addSpec,
   createProfile,
   profileInputSchema,
@@ -25,6 +26,15 @@ import { fillUnknownCosts } from "../stock/fill-costs";
 import { createPrint } from "../stock/prints";
 import { skipUncertain, type BulkImportReport } from "./import-csv";
 import { exportFileSchema } from "./import-schema";
+
+/**
+ * The shop address of an imported purchase: kept only when it is an http(s) link of at most SHOP_URL_MAX characters. Anything
+ * else (a `javascript:` value, a file path) is stored as null, and the purchase is imported all the same.
+ */
+function importedShopUrl(raw: string | null | undefined): string | null {
+  const v = (raw ?? "").trim();
+  return v !== "" && v.length <= SHOP_URL_MAX && isHttpUrl(v) ? v : null;
+}
 
 /**
  * Saját JSON export visszaolvasása (költöztetés / visszaállítás). Hozzáfűző jellegű:
@@ -116,7 +126,7 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
         try {
           srcMap.set(
             s.ref,
-            addSource(
+            insertSource(
               id,
               {
                 url: s.url ?? null,
@@ -151,7 +161,7 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
             },
             s.source_ref ? (srcMap.get(s.source_ref) ?? null) : null,
           );
-      for (const n of p.notes) addNote(id, { body: n.body, notedAt: n.noted_at }, tx);
+      for (const n of p.notes) insertNote(id, { body: n.body, notedAt: n.noted_at }, tx);
       for (const x of p.print_profiles)
         savePrintProfile(
           id,
@@ -239,11 +249,20 @@ export function importJsonExport(raw: unknown, t: TFn = tFor(DEFAULT_LOCALE)): B
         storedCount.set(key, free - 1); // this stored purchase is used up: it stands for this one of the file
         continue;
       }
+      // A shop address that is not kept is named, not dropped in silence: the purchase comes in without it, and the status
+      // line says so (only for a purchase that is really written, not for one skipped as a duplicate). The address itself is not
+      // quoted: it may carry a password or a token of the shop link.
+      const sellerUrl = importedShopUrl(pu.seller_url);
+      if (sellerUrl === null && (pu.seller_url ?? "").trim() !== "") {
+        report.errors.push(t("import.error.shopUrlDropped", { ref: pu.ref, max: SHOP_URL_MAX }));
+        (report.shopUrlDropped ??= []).push(pu.ref);
+      }
       const row = tx
         .insert(schema.purchases)
         .values({
           purchasedAt: pu.purchased_at ?? null,
           seller: pu.seller ?? null,
+          sellerUrl,
           orderReference: pu.order_reference ?? null,
           currency: pu.currency,
           shippingTotal: pu.shipping_total ?? null,

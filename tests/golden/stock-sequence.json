@@ -16,7 +16,9 @@
      "entity_id": 1,
      "action": "create",
      "summary": "Új anyagprofil: TestCo Test PLA",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -28,7 +30,9 @@
      "entity_id": 2,
      "action": "create",
      "summary": "Új anyagprofil: TestCo Test PLA",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -40,7 +44,9 @@
      "entity_id": 3,
      "action": "create",
      "summary": "Új anyagprofil: TestCo Test PLA",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -102,7 +108,8 @@
      "notes": "first, with a comma",
      "is_demo": 0,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     }
    },
    {
@@ -156,7 +163,9 @@
      "entity_id": 1,
      "action": "create",
      "summary": "Vásárlás rögzítve: Shop & <Co>, \"Quoted\"\nLine two, 1 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -207,7 +216,8 @@
      "notes": null,
      "is_demo": 1,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     }
    },
    {
@@ -330,7 +340,9 @@
      "entity_id": 2,
      "action": "create",
      "summary": "Vásárlás rögzítve: Other Shop, 3 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -389,7 +401,8 @@
      "notes": null,
      "is_demo": 0,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     }
    },
    {
@@ -512,7 +525,9 @@
      "entity_id": 3,
      "action": "create",
      "summary": "Vásárlás rögzítve: ismeretlen eladó, 3 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -545,7 +560,9 @@
      "entity_id": 3,
      "action": "delete",
      "summary": "Vásárlás és a hozzá tartozó tekercsek törölve",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -608,7 +625,9 @@
      "entity_id": 999,
      "action": "delete",
      "summary": "Vásárlás és a hozzá tartozó tekercsek törölve",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -656,7 +675,9 @@
      "entity_id": 8,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0005",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -712,7 +733,9 @@
      "entity_id": 9,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0009",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -768,7 +791,9 @@
      "entity_id": 10,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0010",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -824,7 +849,9 @@
      "entity_id": 11,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0011",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -880,7 +907,9 @@
      "entity_id": 12,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0012",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -905,7 +934,9 @@
      "entity_id": 12,
      "action": "delete",
      "summary": "Tekercs törölve: FC-0012",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -970,7 +1001,9 @@
      "entity_id": 13,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0012",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1059,7 +1092,9 @@
      "entity_id": 14,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0015",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1115,7 +1150,9 @@
      "entity_id": 15,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0016",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1167,7 +1204,9 @@
      "entity_id": 15,
      "action": "status",
      "summary": "FC-0016: Bontatlan → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -1251,7 +1290,9 @@
      "entity_id": 16,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0017",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1263,7 +1304,9 @@
      "entity_id": 16,
      "action": "status",
      "summary": "FC-0017: Bontatlan → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1355,7 +1398,9 @@
      "entity_id": 16,
      "action": "status",
      "summary": "FC-0017: Nyitott → Selejtezett",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1451,7 +1496,9 @@
      "entity_id": 17,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0018",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -1503,7 +1550,9 @@
      "entity_id": 17,
      "action": "status",
      "summary": "FC-0018: Selejtezett → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -1551,7 +1600,9 @@
      "entity_id": 18,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0019",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2023,7 +2074,9 @@
      "entity_id": 19,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0020",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2183,7 +2236,9 @@
      "entity_id": 20,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0021",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2291,7 +2346,9 @@
      "entity_id": 21,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0022",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2363,7 +2420,9 @@
      "entity_id": 21,
      "action": "status",
      "summary": "FC-0022: Bontatlan → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -2411,7 +2470,9 @@
      "entity_id": 22,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0023",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2519,7 +2580,9 @@
      "entity_id": 23,
      "action": "create",
      "summary": "Tekercs felvéve: FC-0024",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -2616,7 +2679,9 @@
      "entity_id": 23,
      "action": "status",
      "summary": "FC-0024: Nyitott → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -2653,7 +2718,9 @@
      "entity_id": 23,
      "action": "status",
      "summary": "FC-0024: Nyitott → Nyitott",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -2717,7 +2784,9 @@
      "entity_id": 23,
      "action": "status",
      "summary": "FC-0024: Nyitott → Kiürült",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -2781,7 +2850,9 @@
      "entity_id": 23,
      "action": "status",
      "summary": "FC-0024: Kiürült → Selejtezett",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    }
   ]
@@ -3070,7 +3141,8 @@
      "notes": null,
      "is_demo": 0,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     }
    },
    {
@@ -3151,7 +3223,9 @@
      "entity_id": 4,
      "action": "create",
      "summary": "Vásárlás rögzítve: In a transaction, 2 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {
@@ -3176,7 +3250,9 @@
      "entity_id": 4,
      "action": "delete",
      "summary": "Vásárlás és a hozzá tartozó tekercsek törölve",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    },
    {

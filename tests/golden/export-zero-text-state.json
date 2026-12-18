@@ -8,6 +8,7 @@
  },
  "state": {
   "counts": {
+   "api_tokens": 0,
    "audit_events": 5,
    "documents": 0,
    "dryer_profiles": 0,
@@ -28,6 +29,7 @@
    "technical_specs": 0
   },
   "tables": {
+   "api_tokens": [],
    "audit_events": [
     {
      "id": 1,
@@ -35,7 +37,9 @@
      "entity_id": 1,
      "action": "create",
      "summary": "Új anyagprofil: ZeroCo Zero A (JSON visszaolvasás)",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     },
     {
      "id": 2,
@@ -43,7 +47,9 @@
      "entity_id": null,
      "action": "json-import",
      "summary": "JSON visszaolvasás: 1 profil, 1 vásárlás, 1 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     },
     {
      "id": 3,
@@ -51,7 +57,9 @@
      "entity_id": 2,
      "action": "create",
      "summary": "Új anyagprofil: ZeroCo Zero B (JSON visszaolvasás)",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     },
     {
      "id": 4,
@@ -59,7 +67,9 @@
      "entity_id": 2,
      "action": "print-profile",
      "summary": "Nyomtatási profil mentve: Empty texts",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     },
     {
      "id": 5,
@@ -67,7 +77,9 @@
      "entity_id": null,
      "action": "json-import",
      "summary": "JSON visszaolvasás: 1 profil, 1 vásárlás, 1 tekercs",
-     "at": "<sql-now>"
+     "at": "<sql-now>",
+     "source": "ui",
+     "actor": null
     }
    ],
    "documents": [],
@@ -306,7 +318,8 @@
      "notes": null,
      "is_demo": 0,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     },
     {
      "id": 2,
@@ -323,7 +336,8 @@
      "notes": "",
      "is_demo": 0,
      "created_at": "<sql-now>",
-     "updated_at": "<sql-now>"
+     "updated_at": "<sql-now>",
+     "seller_url": null
     }
    ],
    "search_index": [
