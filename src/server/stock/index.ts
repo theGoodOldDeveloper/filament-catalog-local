@@ -10,9 +10,26 @@ export {
   syncSpoolDrying,
   updateSpool,
 } from "./spools";
-export { createPurchase, deletePurchase, listPurchases, purchaseInput, purchaseItemInput } from "./purchases";
+export {
+  countPurchases,
+  createPurchase,
+  deletePurchase,
+  listPurchases,
+  listPurchasesPage,
+  purchaseInput,
+  purchaseItemInput,
+} from "./purchases";
 export type { PurchaseCreated, PurchaseInput } from "./purchases";
-export { applyPurchaseUpdate, loadPurchaseEdit, planPurchaseUpdate, purchaseUpdateInput, spoolIsTouched } from "./purchase-update";
+export {
+  applyPurchaseUpdate,
+  loadPurchaseEdit,
+  planPurchaseUpdate,
+  previewPurchaseUpdate,
+  purchaseUpdateInput,
+  spoolIsTouched,
+} from "./purchase-update";
+export { listPurchaseSuggestions } from "./purchase-suggestions";
+export type { PurchaseSuggestions } from "./purchase-suggestions";
 export type {
   BlockReason,
   CostSnap,
@@ -30,4 +47,7 @@ export type { EventInput, EventSnapshot, SpoolEventState } from "./spool-state";
 export { spoolCost } from "./cost";
 export type { SpoolCost } from "./cost";
 export { applyPrintCostRecalc, planPrintCostRecalc } from "./print-recalc";
+export { eventNeedsReview, recordSpoolEvent, spoolIdByCode } from "./spool-event-add";
+export type { RecordedEvent } from "./spool-event-add";
+export { mergeSelectedPrints } from "./print-merge";
 export type { PrintCostLine, PrintCostLineStatus, PrintCostRecalc, StoredCost } from "./print-recalc";

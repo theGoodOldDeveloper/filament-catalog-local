@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { check, index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 const id = () => integer("id").primaryKey({ autoIncrement: true });
@@ -215,6 +215,8 @@ export const purchases = sqliteTable(
     id: id(),
     purchasedAt: text("purchased_at"),
     seller: text("seller"),
+    /** The shop's web address for this purchase (http/https only, checked on write). */
+    sellerUrl: text("seller_url"),
     orderReference: text("order_reference"),
     currency: text("currency").notNull().default("HUF"),
     shippingTotal: real("shipping_total"),
@@ -380,8 +382,42 @@ export const auditEvents = sqliteTable(
     action: text("action").notNull(),
     summary: text("summary").notNull(),
     at: text("at").notNull().default(now),
+    /** Which surface wrote the row: the web interface, an MCP client or the REST API. Rows from before the column are `ui`. */
+    source: text("source", { enum: ["ui", "mcp", "rest"] })
+      .notNull()
+      .default("ui"),
+    /** The name of the token that made the call (a copy, so it survives the token); never the token. Null for the interface. */
+    actor: text("actor"),
   },
-  (t) => [index("ae_entity_idx").on(t.entity, t.entityId), index("ae_at_idx").on(t.at)],
+  (t) => [
+    index("ae_entity_idx").on(t.entity, t.entityId),
+    index("ae_at_idx").on(t.at),
+    index("ae_source_idx").on(t.source, t.id),
+    check("ae_source_check", sql`${t.source} in ('ui', 'mcp', 'rest')`),
+  ],
+);
+
+/**
+ * The access tokens of the MCP endpoint. Only the SHA-256 of a token is stored (never the token), plus a short prefix so a list can
+ * tell two tokens apart. The name is the actor of an audit row, so it is unique over live and revoked tokens alike: an old row
+ * can never point at a different token than the one that wrote it. A revoked token stays as a row (the audit keeps its name).
+ */
+export const apiTokens = sqliteTable(
+  "api_tokens",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    prefix: text("prefix").notNull(),
+    hash: text("hash").notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: text("last_used_at"),
+    revokedAt: text("revoked_at"),
+  },
+  (t) => [
+    uniqueIndex("at_name_uq").on(t.name),
+    uniqueIndex("at_hash_uq").on(t.hash),
+    check("at_name_check", sql`length(${t.name}) between 1 and 64 and ${t.name} = trim(${t.name})`),
+  ],
 );
 
 /** Alkalmazás-beállítások (kulcs/érték). Ismert kulcsok: `language` ("hu" | "en"). */
