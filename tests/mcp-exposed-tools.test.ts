@@ -40,6 +40,8 @@ const EXPOSED = [
   "print_cost_recalc_apply",
   "equipment_printer_save",
   "equipment_dryer_save",
+  "equipment_dryer_add",
+  "equipment_dryer_update",
   "equipment_drying_thresholds_save",
   "settings_low_stock_save",
   "settings_system_currency_save",
@@ -47,9 +49,12 @@ const EXPOSED = [
   "document_upload",
   "demo_load",
   "backup_create",
+  "location_save",
+  "location_move",
+  "spool_move",
 ];
 
-// the 13 destructive tools, each takes `confirm: true` (destructive-tools.test.ts runs every one of them on both channels)
+// the 14 destructive tools, each takes `confirm: true` (destructive-tools.test.ts runs every one of them on both channels)
 const EXPOSED_DESTRUCTIVE = [
   "document_delete",
   "data_import",
@@ -63,7 +68,9 @@ const EXPOSED_DESTRUCTIVE = [
   "spool_delete",
   "equipment_printer_clear",
   "equipment_dryer_clear",
+  "equipment_dryer_delete",
   "equipment_drying_thresholds_reset",
+  "location_delete",
 ];
 
 const token = createApiToken("agent-a");

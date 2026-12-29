@@ -1,4 +1,4 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema, type DBX } from "@/db/client";
 import type { TFn } from "@/i18n/core";
@@ -14,6 +14,7 @@ import { effectiveWasteG } from "./print-waste";
 import { optDate, optFailReason, optNum, optProject, optText } from "./input";
 import { storedEventCost } from "./cost";
 import { fillUnknownCosts } from "./fill-costs";
+import { setSpoolLocation, spoolTargetOf } from "./spool-location";
 import {
   BASE_EVENT_STATE,
   composeStatusNote,
@@ -25,6 +26,7 @@ import {
   type DerivedSpool,
   type EventFacts,
   type EventInput,
+  type SpoolEventState,
   type StepContext,
 } from "./spool-state";
 
@@ -51,6 +53,8 @@ export const spoolInput = z.object({
   receivedAt: optDate,
   openedAt: optDate,
   location: optText(200),
+  /** a storage place of the tree; when given it wins over `location` */
+  locationId: z.number().int().positive().nullable().optional(),
   storageMethod: optText(200),
   moistureState: optText(200),
   notes: optText(4000),
@@ -65,18 +69,24 @@ export function addSpool(
   const v = spoolInput.parse(input);
   if (v.remainingG !== null && !v.remainingOrigin) v.remainingOrigin = "estimate";
   if (v.remainingG === null) v.remainingOrigin = null;
-  // a profile that does not exist is a refusal the caller can read (an agent names the id itself), not a foreign-key fault
-  if (!db.select({ id: schema.materialProfiles.id }).from(schema.materialProfiles).where(eq(schema.materialProfiles.id, profileId)).get())
-    throw new AppError("stock.error.unknownProfile", { id: profileId });
-  const code = nextSpoolCode(db);
-  const row = db
-    .insert(schema.spools)
-    .values({ ...v, code, profileId, isDemo: opts.isDemo ?? false })
-    .returning({ id: schema.spools.id })
-    .get();
-  audit("spool", row.id, "create", storedT(db)("audit.spool.create", { code }), db);
-  reindexProfile(profileId, db);
-  return { id: row.id, code };
+  // the place is not part of the row written here: setSpoolLocation is its only writer
+  const { location, locationId, ...fields } = v;
+  const write = (tx: DBX) => {
+    // a profile that does not exist is a refusal the caller can read (an agent names the id itself), not a foreign-key fault
+    if (!tx.select({ id: schema.materialProfiles.id }).from(schema.materialProfiles).where(eq(schema.materialProfiles.id, profileId)).get())
+      throw new AppError("stock.error.unknownProfile", { id: profileId });
+    const code = nextSpoolCode(tx);
+    const row = tx
+      .insert(schema.spools)
+      .values({ ...fields, code, profileId, isDemo: opts.isDemo ?? false })
+      .returning({ id: schema.spools.id })
+      .get();
+    setSpoolLocation(tx, row.id, spoolTargetOf(locationId, location), { reindex: false });
+    audit("spool", row.id, "create", storedT(tx)("audit.spool.create", { code }), tx);
+    reindexProfile(profileId, tx);
+    return { id: row.id, code };
+  };
+  return "rollback" in db ? write(db) : db.transaction((tx) => write(tx));
 }
 
 export function updateSpool(spoolId: number, input: z.input<typeof spoolInput>, db: DBX = getDb()) {
@@ -87,11 +97,13 @@ export function updateSpool(spoolId: number, input: z.input<typeof spoolInput>, 
   else if (!v.remainingOrigin) v.remainingOrigin = "estimate";
   if (v.status === "open" && !v.openedAt && before.status === "sealed") v.openedAt = todayIso();
   // a new initial weight (or a new price, through the purchase) can make a print's cost known: the same transaction fills it
+  const { location, locationId, ...fields } = v;
   const write = (tx: DBX) => {
     tx.update(schema.spools)
-      .set({ ...v, updatedAt: new Date().toISOString() })
+      .set({ ...fields, updatedAt: new Date().toISOString() })
       .where(eq(schema.spools.id, spoolId))
       .run();
+    setSpoolLocation(tx, spoolId, spoolTargetOf(locationId, location), { reindex: false });
     fillUnknownCosts(tx, [spoolId]);
   };
   if ("rollback" in db) write(db);
@@ -326,6 +338,34 @@ export function addSpoolEvent(
     reindexProfile(s.profileId, tx);
   };
   return "rollback" in db ? write(db) : db.transaction((tx) => write(tx));
+}
+
+/**
+ * Takes back events the slot view has just recorded (slot-ops.ts, its undo): removes them and writes the event-managed fields
+ * back as they were before. No replay on purpose: a replay starts from the base state and would lose a remaining weight that
+ * was typed by hand. Only for events that start no print (status, measure).
+ */
+export function revertSpoolEvents(spoolId: number, eventIds: readonly number[], state: SpoolEventState, db: DBX) {
+  const s = db.select().from(schema.spools).where(eq(schema.spools.id, spoolId)).get();
+  if (!s) throw new AppError("stock.error.spoolNotFound");
+  db.delete(schema.spoolEvents)
+    .where(and(eq(schema.spoolEvents.spoolId, spoolId), inArray(schema.spoolEvents.id, [...eventIds])))
+    .run();
+  db.update(schema.spools)
+    .set({ ...state, updatedAt: new Date().toISOString() })
+    .where(eq(schema.spools.id, spoolId))
+    .run();
+  if (s.status !== state.status) {
+    const st = storedT(db);
+    audit(
+      "spool",
+      spoolId,
+      "status",
+      st("audit.spool.status", { code: s.code, from: st(spoolStatusKey(s.status)), to: st(spoolStatusKey(state.status)) }),
+      db,
+    );
+  }
+  reindexProfile(s.profileId, db);
 }
 
 /**

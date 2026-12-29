@@ -183,6 +183,11 @@ const CALLS: Record<string, () => Promise<unknown>> = {
   },
   equipment_printer_save: async () => PRINTER,
   equipment_dryer_save: async () => DRYER,
+  equipment_dryer_add: async () => ({ name: `Dryer ${++seq}`, max_c: 80 }),
+  equipment_dryer_update: async () => ({
+    dryer_id: ((await ok("equipment_dryer_add", { name: `Dryer ${++seq}` })) as { id: number }).id,
+    max_c: 85,
+  }),
   equipment_drying_thresholds_save: async () => ({ low: 25, medium: 35, high: 45, very_high: 55 }),
   settings_low_stock_save: async () => ({ low_stock_g: 650 }),
   // the currency in force: it cannot change once a purchase exists, and this file buys things
@@ -192,6 +197,16 @@ const CALLS: Record<string, () => Promise<unknown>> = {
   demo_load: async () => ({}),
   // one copy in the data folder of the test; the interval, the rotation and the failures are in tests/backup.test.ts
   backup_create: async () => ({}),
+  location_save: async () => ({ name: `Place ${++seq}`, kind: "shelf" }),
+  location_move: async () => {
+    const place = async (name: string) =>
+      ((await ok("location_save", { name, kind: "other" })) as { location: { id: number } }).location.id;
+    return { location_id: await place(`Moved ${++seq}`), parent_id: await place(`Target ${++seq}`) };
+  },
+  spool_move: async () => {
+    const slot = (await ok("location_save", { name: `Slot ${++seq}`, kind: "slot" })) as { location: { id: number } };
+    return { moves: [{ spool_code: newSpool().code, to_location_id: slot.location.id }] };
+  },
 };
 
 describe("the writers of this list", () => {
@@ -229,6 +244,9 @@ describe("a repeated client_ref writes once", () => {
     "profile_note_add",
     "profile_source_add",
     "profile_print_profile_add",
+    "location_save",
+    "equipment_dryer_add",
+    "spool_move",
   ];
 
   it("the writers with a reference are exactly these", () => {
@@ -257,7 +275,13 @@ describe("a repeated client_ref writes once", () => {
           ? { ...args, product_name: "Other" }
           : name === "purchase_create"
             ? { ...args, seller: "Shop B" }
-            : other;
+            : name === "location_save"
+              ? { ...args, name: "Other place" }
+              : name === "equipment_dryer_add"
+                ? { ...args, name: "Other dryer" }
+                : name === "spool_move"
+                  ? { ...args, mark_opened: false }
+                  : other;
       const before = dump();
       const conflict = await call(name, { ...changed, client_ref: `ref-${name}` });
       expect(conflict.isError).toBe(true);

@@ -1,7 +1,8 @@
-import { and, count, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { getDb, schema, type DBX } from "@/db/client";
 import { rankSpellings } from "@/lib/rank-spellings";
 import { sellerKey } from "@/lib/seller-key";
+import { locationTree } from "../locations";
 
 /** At most this many suggested sellers and at most this many suggested locations. */
 export const PURCHASE_SUGGESTION_LIMIT = 200;
@@ -9,10 +10,30 @@ export const PURCHASE_SUGGESTION_LIMIT = 200;
 export interface PurchaseSuggestions {
   /** Seller names of the user's own purchases, most used first. */
   sellers: string[];
-  /** Spool locations of the user's own spools, most used first. */
+  /** Spool locations of the user's own spools and the paths of the storage places, most used first. */
   locations: string[];
   /** `sellerKey(seller)` -> the shop URL of the latest purchase of that seller that has one. */
   sellerUrls: Record<string, string>;
+}
+
+/**
+ * The place a new purchase starts with: the one a spool of the user went to last (demo spools left out), or null. A row that
+ * took a spool out of every place does not count, a deleted place is no longer named by its rows, and a slot is passed over:
+ * it holds one spool, so as the default of a new purchase it would only get the save refused.
+ */
+export function lastUsedLocationId(db: DBX = getDb()): number | null {
+  const S = schema;
+  const row = db
+    .select({ id: S.spoolMoves.toLocationId })
+    .from(S.spoolMoves)
+    .innerJoin(S.spools, eq(S.spools.id, S.spoolMoves.spoolId))
+    // the inner join also leaves out the rows that name no place
+    .innerJoin(S.locations, eq(S.locations.id, S.spoolMoves.toLocationId))
+    .where(and(eq(S.spools.isDemo, false), ne(S.locations.kind, "slot")))
+    .orderBy(desc(S.spoolMoves.at), desc(S.spoolMoves.id))
+    .limit(1)
+    .get();
+  return row?.id ?? null;
 }
 
 /**
@@ -50,9 +71,13 @@ export function listPurchaseSuggestions(db: DBX = getDb()): PurchaseSuggestions 
     urlOf.set(key, row.url);
   }
 
+  // the places of the tree are offered too, the empty ones included; with n 0 they rank after every place in use and a path a
+  // spool already holds stays one value
+  const places = locationTree(db).map((l) => ({ value: l.path, n: 0 }));
+
   return {
     sellers: rankSpellings(sellers, PURCHASE_SUGGESTION_LIMIT),
-    locations: rankSpellings(locations, PURCHASE_SUGGESTION_LIMIT),
+    locations: rankSpellings([...locations, ...places], PURCHASE_SUGGESTION_LIMIT),
     sellerUrls: Object.fromEntries(urlOf),
   };
 }

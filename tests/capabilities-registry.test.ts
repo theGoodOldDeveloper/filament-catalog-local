@@ -128,6 +128,7 @@ describe("the input of a read capability is flat, unless it carries a body", () 
       "spool_event_preview",
       "spool_list",
       "spool_get",
+      "spool_move_history",
       "print_cost_recalc_preview",
       "print_list",
       "print_get",
@@ -145,6 +146,9 @@ describe("the input of a read capability is flat, unless it carries a body", () 
       "costs_spend",
       "costs_suppliers",
       "equipment_get",
+      "location_tree",
+      "location_get",
+      "slot_list",
       "describe",
     ]);
     for (const c of reads.filter((r) => !r.body)) expect(isFlat(c)).toBe(true);
@@ -269,7 +273,7 @@ describe("the machine description", () => {
   });
 
   it("lists the registry entries in order, with the schema version and the error codes", () => {
-    expect(catalog.schema_version).toBe("1.6");
+    expect(catalog.schema_version).toBe("1.10");
     expect(catalog.capabilities.map((c) => c.name)).toEqual(CAPABILITIES.map((c) => c.name));
     expect(catalog.error_codes).toEqual({ ...ERROR_CODES });
   });
@@ -324,14 +328,18 @@ describe("the machine description", () => {
 
 // ---- the coverage guard ------------------------------------------------------------------------------------------------
 
-const ACTION_FILES = ["src/app/actions.ts", "src/app/settings-actions.ts", "src/app/equipment-actions.ts"];
+const ACTION_FILES = ["src/app/actions.ts", "src/app/settings-actions.ts", "src/app/equipment-actions.ts", "src/app/location-actions.ts"];
 
 /**
  * The actions that have NO capability yet. This list is explicit and exact: the slice that gives an action its capability removes
  * it from here. It is empty now (the last one, updateSpoolAction, got spool_update); an action added later without a capability
  * has to be named here, with the reason, or the guards below fail.
  */
-const PENDING_ACTIONS: string[] = [];
+const PENDING_ACTIONS: string[] = [
+  // the undo of the Slots tab takes back the interface's own last operation, from a receipt the server holds for the page that
+  // made it; an agent has no such receipt (it moves the spools back with spool_move and deletes an event with its own tools)
+  "slotUndoAction",
+];
 
 /**
  * The actions that must NEVER have a capability: the ones that manage the access to the MCP endpoint itself (the switch, the making and
@@ -347,9 +355,9 @@ describe("the coverage guard: every server action has a capability or is on the 
   const actions = exportedActions();
   const covered = new Set(CAPABILITIES.flatMap((c) => c.actions));
 
-  it("finds the 43 actions of the three files", () => {
-    expect(actions).toHaveLength(43);
-    expect(new Set(actions).size).toBe(43);
+  it("finds the 54 actions of the four files", () => {
+    expect(actions).toHaveLength(54);
+    expect(new Set(actions).size).toBe(54);
   });
 
   it("an action is covered, pending or UI only, never two of them, never none", () => {
@@ -371,8 +379,8 @@ describe("the coverage guard: every server action has a capability or is on the 
 
   it("every action except the pending one and the UI only ones is covered", () => {
     expect([...covered].sort()).toEqual(actions.filter((a) => !PENDING_ACTIONS.includes(a) && !UI_ONLY_ACTIONS.includes(a)).sort());
-    expect(covered.size).toBe(39);
-    expect(PENDING_ACTIONS).toHaveLength(0);
+    expect(covered.size).toBe(49);
+    expect(PENDING_ACTIONS).toHaveLength(1);
     expect(UI_ONLY_ACTIONS).toHaveLength(4);
   });
 
