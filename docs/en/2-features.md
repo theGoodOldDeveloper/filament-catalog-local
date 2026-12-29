@@ -6,12 +6,13 @@ A quick overview of the left-hand menu: **Dashboard**, **Catalog**, **Prints**, 
 
 ### The left-hand menu
 
-On a wide screen the menu is on the left. It has ten items; in the first column of the table below, the label is exactly as the app shows it.
+On a wide screen the menu is on the left. It has eleven items; in the first column of the table below, the label is exactly as the app shows it.
 
 | Menu item | What it is for | Where it is described |
 | --- | --- | --- |
 | Dashboard | A snapshot of your stock | [The Dashboard](#the-dashboard) |
 | Catalog | Your filaments, with search, filters and three views | [8. Catalog views and filters](#8-catalog-views-and-filters) |
+| Locations | The tree of storage places, and which spool is where | [15. Storage places](#15-storage-places) |
 | Prints | Every print with the filament you logged for it, with search, a failed filter and sorting | [The print list](#the-print-list) |
 | Purchases | Your recorded purchases, and the form for a new one | [3. Add a new purchase](#3-add-a-new-purchase) |
 | Costs | The material cost of your prints, by month, material, filament and print | [The costs page](#the-costs-page) |
@@ -33,6 +34,7 @@ The shortcuts are for a physical keyboard. They work with lowercase letters, wit
 | `n` | Opens the new filament form |
 | `g`, then `d` | Opens the Dashboard |
 | `g`, then `k` | Opens the Catalog |
+| `g`, then `h` | Opens the Locations page |
 | `g`, then `n` | Opens the Prints page |
 | `g`, then `v` | Opens the Purchases page |
 | `g`, then `o` | Opens the Compare page |
@@ -109,6 +111,8 @@ On the start page, the **Spend** card shows this month so far. The change is set
 
 The **Dashboard** is the start page. At the top, five tiles show **Total spools**, **In stock**, **Sealed**, **Open spools** and **Material profiles**; each tile opens the matching view of the catalog. Below them you find **Stock by material type** (measured, estimated and nominal amounts are shown separately), **Running low**, **Open spools** and **Recent purchases**. The **all →** link of a list opens the full list.
 
+On the **Open spools** tiles the place of a spool is shown in one line, next to its material and stock: the innermost level is always whole, the parents are shortened. Clicking the place opens its page among the storage places; the rest of the tile opens the spool. The **slot** and **bag** tags show the kind of the place. **Not in the tree** means the place is only text and not linked to the places tree; **not set** means the spool has no place.
+
 Under the tiles, **Material costs** shows three cards, each one a link into the [costs page](#the-costs-page). **Material cost, _month_** (the name of the running month) is the cost of that month so far, with the previous complete month for comparison. **Average price per gram** is the usage rate of the last twelve months, with the lowest and the highest material. **Average per print** is the average and the median cost of a print, with the share of the failed prints. A dash means unknown, not zero: a print without a stored cost is left out of the sums. Until a print has a stored cost, the place of the cards shows a short guide to the purchases and the prints. While an active spool exists, two more cards follow, both links into the stock sections of the costs page: **Stock value** (with the number of active spools, and the part that is estimated) and **Supply** (how many months the stock lasts at the present pace, the shortest material, and the open spools that run low). Without a known pace, the supply is a dash with the reason, never a number.
 
 The browser tab shows the icon of the app: the colored ring with the dot, the same as the logo at the top of the menu. The same picture is used as the icon when you add the page to the home screen of a phone or tablet.
@@ -163,6 +167,8 @@ You can find the values on the machine's box, on its rating plate, or on the man
 
 **Drying thresholds:**
 
+**Several dryers.** You can keep more than one dryer. The default dryer keeps its card above; each other dryer gets a card of its own, where you can save, make it the default with **Make default**, or remove it with **Delete** (without a second confirmation). Add a new one under **Add a dryer**: its name is required, and two dryers cannot share a name (letter case and surrounding spaces do not count). When the default is deleted or cleared, the other dryer with the lowest id becomes the default.
+
 Next to the printer and dryer cards there is the **Drying thresholds** card. It has four fields, one per moisture sensitivity level (low, medium, high and very high), in days: after this many days the app advises drying an open spool. The defaults are 30, 7, 3 and 3 days. An empty field means the default; a value counts only as a whole number from 1 to 365. If a value is wrong, nothing is saved and the error message says which level's field is wrong. The **Reset to defaults** button empties all four fields. Days are calendar days: counted from the last drying, or from opening when the spool was never dried.
 
 Based on your settings, the Tuttirial gives every material one of four labels:
@@ -180,7 +186,7 @@ A purchase has two parts: first you need a **filament** (a material profile), th
 
 1. **Add a filament:** click **+ New filament**. Fill in what you know (manufacturer, product name, material family, colour…), then click **Create filament**. If you have already added a similar filament, the **Copy** button on its data sheet starts a new version from the old data. The short text fields of the form (manufacturer, brand, product type, material name, colour name, finish and the like) offer the values your own filaments already hold in a drop-down; you can type any other value.
 2. **Record a purchase:** click **+ New purchase**. Enter the seller and the date. The currency is the system currency; the form only shows it. With **+ Item** you can add as many items as you bought. For each item, choose the filament, the quantity and the unit price.
-2. **Record a purchase:** click **+ New purchase**. Enter the seller and the date. The seller and the location fields offer the values of your earlier purchases and spools in a drop-down; you can still type a new value. The optional **Shop URL** takes the shop's web address (only http or https links are accepted). When the seller has an earlier purchase with a URL, the field starts with the latest one; you can change it. The currency is the system currency; the form only shows it. With **+ Item** you can add as many items as you bought. For each item, choose the filament, the quantity and the unit price.
+2. **Record a purchase:** click **+ New purchase**. Enter the seller and the date. The seller field offers the values of your earlier purchases in a drop-down; you can still type a new value. While you have no storage place, the location field is the same kind of text field with your earlier values; once you have one, the place picker takes its place (see [15. Storage places](#15-storage-places)). The optional **Shop URL** takes the shop's web address (only http or https links are accepted). When the seller has an earlier purchase with a URL, the field starts with the latest one; you can change it. The currency is the system currency; the form only shows it. With **+ Item** you can add as many items as you bought. For each item, choose the filament, the quantity and the unit price.
 3. Entering the price, shipping and discount is optional. What you don't know can stay empty.
 4. **Record purchase**: each piece becomes a separate spool in “Sealed” state, with its own ID.
 
@@ -328,6 +334,7 @@ On the **Data** page:
 
 - **Backup and restore:** here you find the **Download backup** button and the description of full backup and restore (see also the [Backup](3-operations.md#backup) section).
 - **Export:** “Material profiles – CSV”, “Spools / stock – CSV” and “Full export – JSON”. The CSV files can be opened directly in Excel. The JSON export carries the stored material cost of each print: an optional `cost_amount` and `cost_currency` pair on every `print_use` event (both null when the cost is unknown). A file from before this key is still accepted; its prints then take the cost from the imported purchase price. A program that reads the file with an older version ignores these unknown keys, so the stored cost is lost in that program. A print in the file (`prints`) carries `waste_g` and `fail_reason` when they are filled; the file format version is unchanged. On import, a reason this app does not know, or a value that does not fit the failed flag, comes in empty. An older version of the app drops the two keys.
+- **Storage places in the JSON:** the file carries the places (`locations`), each spool's place (`location_ref`) and the history of where it was (`moves`). The keys are written only when there is something in them, and the file format version is unchanged. A spool's `location` stays the text, so an older version of the app, which drops the new keys, keeps it. On import a place is matched to a stored one by its code, then by its parent and name, and a stored place is never changed. A place that cannot be taken in (for example an invalid name or a missing parent) is left out and named in the result line, and its spools keep their place as a text.
 - **Import (JSON / CSV):** you can import the exports above back here with the **Import file** button. Exactly matching profiles are not duplicated, so it is safe to run the import again. A profile that may or may not be the same as a stored one is skipped too; the result line counts these separately and names the first three. A purchase is imported whole or not at all: if one of its items belongs to a skipped profile, the whole purchase is left out together with its spools and the result line says so. The shop URL is optional: an export of the older shape imports without it, and a value that is not an http or https link is imported as no URL. The shop URL is not part of the identity of a purchase, so importing the same purchase again with another URL is skipped and the stored URL stays. The same purchase (same seller, order reference, date, currency, total and the same items) is not imported again; two different purchases that only share the header stay two purchases. No purchase is left out for its currency, and nothing is converted: into a database with no purchases and no chosen system currency, a backup whose purchases are all in one offered currency (EUR, for example) sets the system currency to it; any other purchase in another currency is written as it is, the result line counts it and the Settings page shows it. Purchases and spools attach to the profiles you already have, but a spool of an existing profile that belongs to no imported purchase is not imported. If the file holds two profiles with one SKU but different attributes, and no stored profile is among their candidates, restoring it into an empty database creates both as separate profiles; if a stored profile is a candidate, the row is still skipped and the result line names the number of spools of the purchase that was left out. A shop URL in the file that is not an http or https link of at most 2048 characters is not kept: the purchase is imported without it, and the result line names the purchase. The result line is red only when nothing at all was imported and there is an error; if something was imported, the errors are listed on a neutral line.
 - **The structured fields in the files:** the twelve fields of section 4 are in both exports: in the CSV as the columns `color_hexes`, `multi_color_direction`, `finish_kind`, `pattern`, `translucent`, `glow`, `transmission_distance_mm`, `country_of_origin`, `eans`, `eans_refill`, `is_refill` and `tags` (after the `sds_url` column), in the JSON under the same names in each profile. The file format version is unchanged: an export made by an older version, which has none of them, imports fine and leaves them empty, and a key this version does not know is skipped. A value that breaks the rules of the field (for example an unknown country code) is not imported: that profile or row is reported as a line of the result, and the other profiles are still imported. Values typed loosely are tidied on import (hex and country in upper case, tags in lower case and sorted).
 - **Change log:** every event, newest first, paged; the page size is in the link (10, 25 or 50, 25 by default). The **Source** column says where the event came from: Interface (the web pages), MCP or REST (an agent). The filter above the table narrows the list and its page count to one source. The name of the agent's token is shown when you hover over the MCP or REST badge; an Interface event has no such name, because the web pages have no login.
@@ -348,7 +355,7 @@ The sections of the page, in order:
 
 | Section | What it is for |
 | --- | --- |
-| Stock | The spools of the filament, the **I used some** button and the **Record event** section with the event log and its **Edit** and **Delete** buttons (sections 3 and 5) |
+| Stock | The spools of the filament, the **I used some** button and the **Record event** section with the event log and its **Edit** and **Delete** buttons (sections 3 and 5). The event log is one list with the place history of the spool: each place change (from → to, the reason and the source) and each event, newest day first, and on one day the moves first. The **Show** row with **All**, **Moves** or **Events** chooses which rows you see. A move row is read only; you change the place in the spool's edit form |
 | Full data sheet | All the fields of the filament, with the origin of each value; the **edit →** link opens the editor (section 4) |
 | Technical data | A table of the **Property**, **Value**, **Test method** and **Origin** of the measured or published properties; without data, the section says so and points to the editor |
 | Print profiles | Your saved slicer settings for this filament (section 12) |
@@ -394,3 +401,53 @@ Click **Save profile**. To change a saved profile, click **Edit** on its card: t
 The **Change log** is in the right column, after **Sources**. It shows when the profile was created and last modified, and the last 30 events of the profile, for example when the profile was created or changed, a print profile was saved, a note or a source was added or deleted, or a document was uploaded or deleted. A change an agent made through MCP or REST has a warning badge. The events of the spools and the purchases are not in it. The **Data** page has its own **Change log** (section 9).
 
 The **Danger zone** at the bottom of the right column has the **Delete material profile** button. A profile can be deleted only if no spool and no purchase item belongs to it. Otherwise an error message appears and the profile stays. The button asks no confirmation question.
+
+## 15. Storage places
+
+The **Locations** page is the tree of storage places: room, zone, rack, shelf, box, dry box, vacuum bag, dryer, printer, AMS, slot or other. The kind is descriptive; only a slot has a rule: no other place goes into it. A spool can be at any level of the tree.
+
+Each place in the tree shows a number of spools: one number when as many are directly in it as in its whole branch, otherwise `directly · total`, and "empty" for an empty branch. Empty and discarded spools count too.
+
+The selected place shows its path, its place code (the export uses it, and it does not change when the place is renamed), the places in it, and the spools of the whole branch, ten to a page, with what is left and where within the place they are.
+
+- **New top-level place** or **New place here**: a name (1-60 characters, without `/`) and a kind. Two places on one level cannot share a name, and a full path is at most 200 characters.
+- **Rename**: the name and the kind; the location text of the spools below follows.
+- **Move**: the whole branch moves; the targets that cannot take it are greyed out, with the reason. The spools get a history row.
+- **Delete**: only a place with no place and no spool in it can be deleted.
+
+### The place picker on the spool and purchase forms
+
+As soon as there is at least one place, the location field of the spool form and the purchase form becomes a place picker (without any place it stays a text field).
+
+- The list shows every place with its full path and the number of spools directly in it; "empty" for an empty branch.
+- The search looks in the paths, without regard to case or accents. With the keyboard: the down arrow opens it, the arrows move, Enter picks, Esc closes.
+- **No place**: the spool is in none.
+- **+ New place…**: makes a place on the spot from a name, a kind and a parent, and picks it. It does not send the form, and what you typed stays.
+- When the location text of a spool names no place, the text is shown as "not in the tree" and a save keeps it until you pick something else.
+- A taken slot cannot be picked: the list shows the code of the spool in it ("taken: FC-0031"). A spool's own slot stays selectable.
+- A new purchase starts with the place used last (never a slot). In a purchase you edit, the place applies only to the newly created spools and starts empty.
+
+Outside the forms (agents, import) a spool is linked to a place when its location text is the full path or the unique name of that place.
+
+### The Slots tab
+
+The second tab of the Locations page (**Slots**) shows what is loaded now. A slot (an AMS slot, an external holder) holds one sealed or open spool at a time. The slots are grouped by unit (for example an AMS) and by printer ("External holders"); the **+ External holder** card adds a numbered slot directly under the printer. Other slots are added on the Tree tab.
+
+The card of a loaded slot shows the spool, what is left (in a warning colour below 20%), the last drying and where the spool returns to when unloaded.
+
+- **Load**: a searchable list of the sealed and open spools that are in no slot, open ones first. "Opened today" is ticked for a sealed one. A spool with no place, and no earlier place it could go back to, is asked where it should return to.
+- **Swap** and **Unload**: "Return to" is by default the place the spool came into the slot from; "No place set" can be chosen too. The weighed remaining is optional; when given it is recorded as a measurement.
+- **Used up**: one click. The spool stays in the slot, the slot can be loaded again, and the next load takes it out.
+- **Undo**: the last operation can be taken back while you are on the page, as long as neither the spool nor the slot has changed since. The recorded event is removed and the spool moved back; the move history keeps both directions, and the rows the undo writes carry the reason **undone**.
+
+When an undone "empty" mark leaves two spools in one slot, the card says so and either can be unloaded.
+
+### Taking over the text locations
+
+Locations typed before the tree existed stay texts until you take them over. While there is such a spool, the Tree tab shows a bar with their number; the **Take over locations** link next to it is always there. Nothing happens by itself:
+
+1. **Text locations.** One row per different text (spellings that differ only in case or spacing are one row), with the number of spools. For each row choose **New top-level place** (the whole text is the name; not offered for a text with `/`), **Split the path at "/"** (missing levels are created, a new first level is a room, the deeper ones "other"; you can change the kind later), **Existing place** (for example one of the slots you made on the Tree tab) or **Stays a text**. The page suggests one. An existing place with the same name is used, never copied.
+2. **A bag from the storage method** (optional). Every sealed and open spool with a ticked storage method gets a vacuum bag of its own ("Bag 0001" and on) where it is now. A spool already in a bag, in a slot, or whose location stays a text gets none, and the preview says why. The storage method text stays. A sealed spool that goes into a slot stays sealed, because the conversion only records where it already is; the preview names these spools in one line.
+3. **Make a preview**, then **Apply in one step**. The preview shows the new places, the links, the bags and what stays; nothing is written without it. A problem (two spools for one slot, a name over 60 characters, a path over 200) stops the whole run. All of it is written or nothing, each spool gets one history row, and you can run it again any time.
+
+Demo spools are left out.

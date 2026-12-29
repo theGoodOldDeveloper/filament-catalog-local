@@ -65,6 +65,8 @@ export const EXPOSED_WRITE_TOOLS: readonly string[] = [
   "print_cost_recalc_apply",
   "equipment_printer_save",
   "equipment_dryer_save",
+  "equipment_dryer_add",
+  "equipment_dryer_update",
   "equipment_drying_thresholds_save",
   "settings_low_stock_save",
   "settings_system_currency_save",
@@ -72,6 +74,10 @@ export const EXPOSED_WRITE_TOOLS: readonly string[] = [
   "document_upload",
   "demo_load",
   "backup_create",
+  "location_save",
+  "location_move",
+  "spool_move",
+  "location_convert_apply",
 ];
 
 /**
@@ -93,7 +99,9 @@ export const EXPOSED_DESTRUCTIVE_TOOLS: readonly string[] = [
   "spool_delete",
   "equipment_printer_clear",
   "equipment_dryer_clear",
+  "equipment_dryer_delete",
   "equipment_drying_thresholds_reset",
+  "location_delete",
 ];
 
 /**
