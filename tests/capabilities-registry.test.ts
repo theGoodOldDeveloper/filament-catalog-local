@@ -128,6 +128,7 @@ describe("the input of a read capability is flat, unless it carries a body", () 
       "spool_event_preview",
       "spool_list",
       "spool_get",
+      "spool_move_history",
       "print_cost_recalc_preview",
       "print_list",
       "print_get",
@@ -145,6 +146,8 @@ describe("the input of a read capability is flat, unless it carries a body", () 
       "costs_spend",
       "costs_suppliers",
       "equipment_get",
+      "location_tree",
+      "location_get",
       "describe",
     ]);
     for (const c of reads.filter((r) => !r.body)) expect(isFlat(c)).toBe(true);
@@ -269,7 +272,7 @@ describe("the machine description", () => {
   });
 
   it("lists the registry entries in order, with the schema version and the error codes", () => {
-    expect(catalog.schema_version).toBe("1.6");
+    expect(catalog.schema_version).toBe("1.9");
     expect(catalog.capabilities.map((c) => c.name)).toEqual(CAPABILITIES.map((c) => c.name));
     expect(catalog.error_codes).toEqual({ ...ERROR_CODES });
   });
@@ -324,7 +327,7 @@ describe("the machine description", () => {
 
 // ---- the coverage guard ------------------------------------------------------------------------------------------------
 
-const ACTION_FILES = ["src/app/actions.ts", "src/app/settings-actions.ts", "src/app/equipment-actions.ts"];
+const ACTION_FILES = ["src/app/actions.ts", "src/app/settings-actions.ts", "src/app/equipment-actions.ts", "src/app/location-actions.ts"];
 
 /**
  * The actions that have NO capability yet. This list is explicit and exact: the slice that gives an action its capability removes
@@ -347,9 +350,9 @@ describe("the coverage guard: every server action has a capability or is on the 
   const actions = exportedActions();
   const covered = new Set(CAPABILITIES.flatMap((c) => c.actions));
 
-  it("finds the 43 actions of the three files", () => {
-    expect(actions).toHaveLength(43);
-    expect(new Set(actions).size).toBe(43);
+  it("finds the 50 actions of the four files", () => {
+    expect(actions).toHaveLength(50);
+    expect(new Set(actions).size).toBe(50);
   });
 
   it("an action is covered, pending or UI only, never two of them, never none", () => {
@@ -371,7 +374,7 @@ describe("the coverage guard: every server action has a capability or is on the 
 
   it("every action except the pending one and the UI only ones is covered", () => {
     expect([...covered].sort()).toEqual(actions.filter((a) => !PENDING_ACTIONS.includes(a) && !UI_ONLY_ACTIONS.includes(a)).sort());
-    expect(covered.size).toBe(39);
+    expect(covered.size).toBe(46);
     expect(PENDING_ACTIONS).toHaveLength(0);
     expect(UI_ONLY_ACTIONS).toHaveLength(4);
   });

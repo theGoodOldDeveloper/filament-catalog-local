@@ -100,6 +100,7 @@ const SITES = sourceFiles("src").flatMap((f) => scanText(f, fs.readFileSync(path
 const EXPECTED: Record<string, number> = {
   "src/app/api/backup/route.ts|catch": 1,
   "src/app/api/health/route.ts|catch": 1,
+  "src/app/equipment-actions.ts|catch": 1,
   "src/components/mcp-settings-forms.tsx|catch": 1,
   "src/components/quit-button.tsx|.catch(": 1,
   "src/components/quit-button.tsx|catch": 1,
@@ -118,6 +119,8 @@ const EXPECTED: Record<string, number> = {
   "src/server/backup.ts|catch": 1,
   "src/server/export/import-file.ts|catch": 1,
   "src/server/export/import-json.ts|catch": 1,
+  // a storage place of a file that breaks a rule: named in the report, the file goes on; anything but an AppError is rethrown
+  "src/server/export/import-locations.ts|catch": 1,
   // the origin check moved to the shared http-guard (its one catch: an Origin that is not a URL is refused, said in a comment)
   "src/server/http-guard.ts|catch": 1,
   "src/server/mcp/endpoint.ts|catch": 4,

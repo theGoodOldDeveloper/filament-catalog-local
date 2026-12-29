@@ -5,6 +5,7 @@ import { createApiToken } from "@/server/api-tokens/store";
 import { saveRestEnabled } from "@/server/app-settings";
 import { getCapability } from "@/server/capabilities";
 import { ERROR_CODES } from "@/server/error-codes";
+import { createLocation } from "@/server/locations";
 import { exposedTools } from "@/server/mcp/protocol";
 import { handleRestRequest } from "@/server/rest/endpoint";
 import { addSpoolEvent } from "@/server/stock";
@@ -106,6 +107,7 @@ describe("no REST answer shows the id of a spool", () => {
     answers.push(print);
     // the reads that list or show a spool
     answers.push(await call("spool_get", { spool_code: s.code }));
+    answers.push(await call("spool_move_history", { spool_code: s.code }));
     answers.push(await call("spool_list"));
     answers.push(await call("profile_get", { profile_id: s.pid }));
     answers.push(await call("print_get", { print_id: (print.body as { id: number }).id }));
@@ -174,6 +176,10 @@ describe("no REST answer shows the id of a spool", () => {
     answers.push(await call("costs_projects"));
     answers.push(await call("costs_stock"));
     answers.push(await call("audit_list"));
+    // a storage place with this spool in it: the one place read that lists spools
+    const place = createLocation({ name: "Shelf A", kind: "shelf" });
+    answers.push(await call("spool_update", { spool_code: s.code, location_id: place.id }));
+    answers.push(await call("location_get", { location_id: place.id }));
 
     // the destructive tools that touch a spool: the refusal without confirm (it names what goes, by code and count) and the carried-out call
     const askAndDo = async (name: string, args: Record<string, unknown>) => {
