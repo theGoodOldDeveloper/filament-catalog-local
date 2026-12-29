@@ -15,6 +15,19 @@ HU: Formátum: Keep a Changelog. Verziózás: Semantic Versioning, a 0.x alakban
 
 ## [Unreleased]
 
+### Added
+
+- A Locations page (menu item after Catalog, `g` then `h`): the tree of storage places with the number of spools at each, the path, place code and spools of the selected place (ten to a page), and dialogs to add, rename, move and delete a place. Only an empty place can be deleted (#68)
+  HU: Helyek oldal (a menüben a Katalógus után, `g` majd `h`): a tárolóhelyek fája a tekercsek számával, a kijelölt hely útvonala, hely-kódja és tekercsei (tízesével), és párbeszédablakok hely felvételéhez, átnevezéséhez, áthelyezéséhez és törléséhez. Csak üres hely törölhető (#68)
+- A place picker on the spool form and the purchase form, once there is a storage place: full paths with the spool counts, a search, "No place", and a new place made on the spot. A location text that names no place stays as it is, and a new purchase starts with the place used last (#68)
+  HU: Helyválasztó a tekercs és a vásárlás űrlapján, amint van tárolóhely: teljes útvonalak a tekercsek számával, keresés, „Nincs hely”, és helyben felvehető új hely. A helyet meg nem nevező helyszöveg megmarad, az új vásárlás pedig az utoljára használt hellyel indul (#68)
+- The groundwork of storage places: a tree of places (room, rack, shelf, box, printer, slot and more), a link from a spool to its place and a history of where a spool was. A spool's location text stays as it was and is linked when it is saved with the path or the unique name of an existing place. The JSON export and import carry the places and the history (new optional keys, the format version is unchanged). The database is migrated on the first start (migration 0014: two new tables and one new column), so make a backup before the update (#68)
+  HU: A tárolóhelyek alapja: helyek fája (szoba, állvány, polc, doboz, nyomtató, slot és más), a tekercs és a helye közötti kapcsolat, és annak előzménye, hogy a tekercs hol volt. A tekercs helyszövege úgy marad, ahogy volt, és akkor kapcsolódik, ha egy meglévő hely útvonalával vagy egyedi nevével mentik. A JSON export és import viszi a helyeket és az előzményt (új, opcionális kulcsok, a formátum verziója nem változik). Az adatbázis az első indításkor migrálódik (0014-es migráció: két új tábla és egy új oszlop), ezért frissítés előtt készíts mentést (#68)
+- Storage places for agents (MCP and REST): the new tools `location_tree`, `location_get`, `location_save`, `location_move` and `location_delete`, and an optional `location_id` on the spool and purchase tools and in the spool answers; the purchase location suggestions list the places too. The capability schema version is 1.8. Connect the agent's client again after the update (#68)
+  HU: Tárolóhelyek az ügynököknek (MCP és REST): új eszközök a `location_tree`, a `location_get`, a `location_save`, a `location_move` és a `location_delete`, opcionális `location_id` a tekercs- és beszerzés-eszközökön és a tekercs-válaszokban; a beszerzés helyjavaslatai a helyeket is felsorolják. A képesség-séma verziója 1.8. A frissítés után csatlakoztasd újra az ügynök kliensét (#68)
+- Several dryers on the equipment page: add, edit, make the default one and delete each dryer. New MCP tools `equipment_dryer_add`, `equipment_dryer_update` and `equipment_dryer_delete`; the schema version is 1.7 (#68)
+  HU: Több szárító a felszerelés oldalon: mindegyik hozzáadható, szerkeszthető, alapértelmezetté tehető és törölhető. Új MCP eszközök: `equipment_dryer_add`, `equipment_dryer_update` és `equipment_dryer_delete`; a séma verziója 1.7 (#68)
+
 ## [0.7.0] - 2026-12-29
 
 ### Added
