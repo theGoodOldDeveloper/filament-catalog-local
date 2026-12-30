@@ -6,12 +6,13 @@ Egy gyors áttekintés a bal oldali menüről: **Dashboard**, **Katalógus**, **
 
 ### A bal oldali menü
 
-Széles képernyőn a menü balra kerül. Tíz eleme van; az alábbi táblázat első oszlopában a felirat pontosan olyan, ahogy az app mutatja.
+Széles képernyőn a menü balra kerül. Tizenegy eleme van; az alábbi táblázat első oszlopában a felirat pontosan olyan, ahogy az app mutatja.
 
 | Menüpont | Mire való | Hol van leírva |
 | --- | --- | --- |
 | Dashboard | A készleted pillanatképe | [A Dashboard](#a-dashboard) |
 | Katalógus | A filamentjeid, kereséssel, szűrőkkel és három nézettel | [8. A katalógus nézetei és szűrői](#8-a-katalógus-nézetei-és-szűrői) |
+| Helyek | A tárolóhelyek fája, és hogy melyik tekercs hol van | [15. Tárolóhelyek](#15-tárolóhelyek) |
 | Nyomtatások | Minden nyomtatás a naplózott filamenttel, kereséssel, sikertelen-szűrővel és rendezéssel | [A nyomtatási lista](#a-nyomtatási-lista) |
 | Vásárlások | A rögzített vásárlásaid, és az új vásárlás űrlapja | [3. Új vásárlás hozzáadása](#3-új-vásárlás-hozzáadása) |
 | Költségek | A nyomtatásaid anyagköltsége havi, anyag, filament és nyomtatás szerint | [A költségek oldala](#a-költségek-oldala) |
@@ -33,6 +34,7 @@ A parancsok fizikai billentyűzethez valók. Kisbetűvel működnek, Ctrl, Alt v
 | `n` | Megnyílik az új filament űrlap |
 | `g`, majd `d` | Megnyílik a Dashboard |
 | `g`, majd `k` | Megnyílik a Katalógus |
+| `g`, majd `h` | Megnyílik a Helyek oldal |
 | `g`, majd `n` | Megnyílik a Nyomtatások oldal |
 | `g`, majd `v` | Megnyílik a Vásárlások oldal |
 | `g`, majd `o` | Megnyílik az Összehasonlítás oldal |
@@ -109,6 +111,8 @@ Az **Ár kilogrammonként, anyagonként** tábla csak ott hasonlítja össze az 
 
 A **Dashboard** a kezdőoldal. Felül öt csempe mutatja az **Összes tekercs**, a **Készleten**, a **Bontatlan**, a **Nyitott tekercs** és az **Anyagprofil** adatait; mindegyik csempe a katalógus megfelelő nézetét nyitja meg. Alattuk találod a **Készlet anyagtípusonként** részt (a mért, a becsült és a névleges mennyiség külön jelölve), az **Elfogyóban**, a **Nyitott tekercsek** és a **Legutóbbi beszerzések** listát. A lista **mind →** linkje a teljes listát nyitja meg.
 
+A **Nyitott tekercsek** csempéin a tekercs anyaga és készlete mellett a helye is látszik, egy sorban: a legbelső szint mindig teljes, a szülők rövidülnek. A helyre kattintva a tárolóhely oldala nyílik meg, a csempe többi része a tekercs oldalára visz. A **slot** és a **zsák** címke a hely típusát mutatja. A **nincs a fában** azt jelzi, hogy a hely csak szöveg, és nem kapcsolódik a helyek fájához; a **nincs megadva** azt, hogy a tekercsnek nincs helye.
+
 A csempék alatt az **Anyagköltségek** részen három kártya látszik, mindegyik a [költségek oldalára](#a-költségek-oldala) visz. Az **Anyagköltség, _hónap_** kártya (a folyó hónap neve a címében) a hónap eddigi költségét mutatja, összehasonlításul az előző teljes hónappal. Az **Átlagos ár grammonként** az utolsó tizenkét hónap használati átlaga, a legkisebb és a legnagyobb anyaggal. Az **Átlag nyomtatásonként** a nyomtatás átlagos és mediános költsége, a sikertelen nyomtatások arányával. A gondolatjel az ismeretlent jelenti, nem a nullát: a tárolt költség nélküli nyomtatás kimarad az összegekből. Amíg nincs tárolt költségű nyomtatás, a kártyák helyén egy rövid útmutató áll a vásárlásokra és a nyomtatásokra. Amíg van aktív tekercs, két további kártya követi, mindkettő a költségek oldalának készlet-szakaszaira visz: a **Készlet értéke** (az aktív tekercsek számával és a becsült résszel) és az **Ellátottság** (hány hónapig elég a készlet a mostani ütemmel, a legrövidebb anyag, és a fogyóban lévő nyitott tekercsek). Ismeretlen ütemnél az ellátottság gondolatjel és az ok, soha nem szám.
 
 A böngészőfül az app ikonját mutatja: a színes gyűrűt a ponttal, ugyanazt, mint a menü tetején a logó. Ugyanez a kép az ikon, ha az oldalt a telefon vagy a tablet kezdőképernyőjére teszed.
@@ -163,6 +167,12 @@ Az értékeket a gép dobozán, a típustáblán vagy a gyártó adatlapján tal
 
 **Szárítási küszöbök:**
 
+**Több szárító.** Több szárítót is felvehetsz. Az alapértelmezett szárító kártyája a fenti marad; a többi külön kártyát kap, amelyen menthetsz, a **Legyen alapértelmezett** gombbal alapértelmezetté teheted, vagy a **Törlés** gombbal törölheted. Az **Új szárító** alatt adhatsz hozzá újat: a neve kötelező, és két szárítónak nem lehet ugyanaz a neve (a kis- és nagybetű és a szóközök nem számítanak). Ha az alapértelmezettet törlöd vagy kiüríted, a legkisebb sorszámú másik szárító lesz az alapértelmezett. A mentett szárító **Törlés** és **Adatok törlése** gombja a kártyán még egyszer rákérdez; a kérdés megnevezi a helyeket, amelyek kötése megszűnik. A helyek és a tekercseik megmaradnak.
+
+**A szárító és a helyei.** A szárító tárolóhelyekhez köthető (15. fejezet), például egy szárazdobozhoz vagy egy AMS-hez; a kötést az **Új hely** és az **Átnevezés** ablakban lehet kiválasztani, és egy szárító több helyhez is tartozhat. A saját szárító nélküli hely a felette lévő legközelebbi helyét használja, így egy kötött AMS slotjai az AMS szárítóját. Minden szárító kártyája felsorolja a helyeit, a **Szárítás innen** gombbal.
+
+**Szárítás egy helyről.** Amíg legalább egy hely szárítóhoz van kötve, a **Felszerelés** oldalon ott a **Szárítás indítása egy helyről** szakasz. Válaszd ki a helyet; a benne és alatta lévő bontatlan és nyitott tekercsek ki vannak jelölve, a keresővel másokat is hozzáadhatsz (egy szárításban legfeljebb 50). Az ajánlott hőfok a kijelölt profilok szárítási hőfokai közül a legalacsonyabb, de a szárító maximumánál nem magasabb; az ajánlott idő a leghosszabb. A **Vissza az ajánlottra** eldobja, amit beírtál. Figyelmeztetést kapsz eltérő hőfokú anyagokra, a szárító maximumára vágott ajánlásra, szárítási hőfok nélküli tekercsekre, a férőhelynél több tekercsre és múltbeli napra. A szárító maximuma feletti hőfok és a jövőbeli nap nem menthető. Egy mentés minden kijelölt tekercsre szárítási eseményt rögzít, mindre vagy egyre sem; ha egy tekercsnek későbbi eseménye van, semmi nem íródik, és az üzenet megnevezi. A tekercsek a helyükön maradnak.
+
 A nyomtató és a szárító kártyája mellett van a **Szárítási küszöbök** kártya. Négy mezője van, egy-egy nedvességérzékenységi szinthez (alacsony, közepes, magas, nagyon magas), napokban megadva: ennyi nap után javasolja az app a szárítást egy nyitott tekercsnél. Az alapértékek: 30, 7, 3 és 3 nap. Az üres mező az alapértéket jelenti; a mezőben lévő szám csak akkor érvényes, ha egész szám 1 és 365 között. Hibás érték esetén a mentés nem ír semmit, a hibaüzenet pedig megmondja, melyik szint mezője hibás. Az **Alapértékek visszaállítása** gomb mind a négy mezőt törli. A napokat naptári napokban számoljuk: az utolsó szárítástól, vagy ha a tekercset még sosem szárították, a megnyitás napjától.
 
 A Tuttirial a beállításod alapján négy címke egyikét adja minden anyagra:
@@ -180,7 +190,7 @@ A vásárlás két részből áll: előbb kell egy **filament** (anyagprofil), m
 
 1. **Filament felvétele:** kattints a **+ Új filament** gombra. Töltsd ki, amit tudsz (gyártó, terméknév, anyagcsalád, szín…), majd **Filament létrehozása**. Ha hasonló filamentet már felvettél, az adatlapján a **Másolás** gomb egy új változatot indít a régi adataiból. A rövid szöveges mezők az űrlapon (gyártó, márka, termékfajta, anyagnév, színnév, felület és a többi) legördülő listában kínálják a saját filamentjeid már meglévő értékeit; bármilyen más értéket is beírhatsz.
 2. **Vásárlás rögzítése:** kattints a **+ Új vásárlás** gombra. Add meg az eladót és a dátumot. A pénznem a rendszer-pénznem, ezt az űrlap csak mutatja. A **+ Tétel** gombbal annyi tételt vehetsz fel, ahány terméket vettél. Minden tételnél válaszd ki a filamentet, a darabszámot és az egységárat.
-2. **Vásárlás rögzítése:** kattints a **+ Új vásárlás** gombra. Add meg az eladót és a dátumot. Az eladó és a tárhely mező legördülő listában kínálja a korábbi vásárlásaidban és tekercseidben használt értékeket; új érték beírása továbbra is lehetséges. Az opcionális **Bolt webcíme** mezőbe a bolt webcímét írhatod (csak http vagy https link fogadható el). Ha az eladónak van korábbi, webcímes vásárlása, a mező a legutóbbival indul; ezt átírhatod. A pénznem a rendszer-pénznem, ezt az űrlap csak mutatja. A **+ Tétel** gombbal annyi tételt vehetsz fel, ahány terméket vettél. Minden tételnél válaszd ki a filamentet, a darabszámot és az egységárat.
+2. **Vásárlás rögzítése:** kattints a **+ Új vásárlás** gombra. Add meg az eladót és a dátumot. Az eladó mező legördülő listában kínálja a korábbi vásárlásaidban használt értékeket; új érték beírása továbbra is lehetséges. A tárhely mező, amíg nincs tárolóhelyed, ugyanígy egy szövegmező a korábbi értékekkel; ha van, a helyválasztó jelenik meg (lásd [15. Tárolóhelyek](#15-tárolóhelyek)). Az opcionális **Bolt webcíme** mezőbe a bolt webcímét írhatod (csak http vagy https link fogadható el). Ha az eladónak van korábbi, webcímes vásárlása, a mező a legutóbbival indul; ezt átírhatod. A pénznem a rendszer-pénznem, ezt az űrlap csak mutatja. A **+ Tétel** gombbal annyi tételt vehetsz fel, ahány terméket vettél. Minden tételnél válaszd ki a filamentet, a darabszámot és az egységárat.
 3. Az ár, a szállítás és a kedvezmény megadása nem kötelező. Ami nem ismert, maradjon üresen.
 4. **Vásárlás rögzítése**: minden darabból külön tekercs jön létre „Bontatlan” állapotban, saját azonosítóval.
 
@@ -327,6 +337,8 @@ A **Dashboard** a készletedről ad pillanatképet: hány tekercs van, mennyi an
 Az **Adatkezelés** oldalon:
 
 - **Mentés és visszaállítás:** itt a **Biztonsági mentés letöltése** gomb és a leírás a teljes mentésről és a visszaállításról (lásd a [Mentés](3-operations.md#mentés) részt is).
+- **Tárolóhelyek a JSON-ban:** a fájl viszi a helyeket (`locations`), minden tekercs helyét (`location_ref`) és annak előzményét, hogy hol volt (`moves`). A kulcsok csak akkor íródnak ki, ha van bennük valami, és a fájlformátum verziója nem változik. A tekercs `location` mezője marad a szöveg, ezért a régebbi verzió, amely az új kulcsokat eldobja, ezt megtartja. Importkor egy hely a kódja, majd a szülője és a neve alapján egyezik meg egy tárolttal, a tárolt helyet az import nem módosítja. Amit nem lehet beolvasni (például hibás név vagy hiányzó szülő), az kimarad és az eredménysor megnevezi, a tekercsei pedig szövegként tartják meg a helyüket.
+- **Szárítók a JSON-ban:** ha van szárító, a fájl viszi őket (`dryers`). Importkor a helyek előtt jönnek be, és név alapján egyeznek (a kis- és nagybetű és a szélső szóközök nem számítanak); tárolt szárítót az import nem módosít, és az alapértelmezett csak akkor változik, ha nem volt tárolt szárító. Névtelen szárító csak akkor jön be, ha nincs tárolt szárító, és a hozzá kötött hely kötése exporton át nem marad meg, mert a hely névvel hivatkozik a szárítóra. A szabályt sértő szárító-sor kimarad, és az eredménysor megnevezi.
 - **Export:** „Anyagprofilok – CSV”, „Tekercsek / készlet – CSV” és „Teljes export – JSON”. A CSV Excelben közvetlenül megnyitható. A JSON export minden nyomtatás tárolt anyagköltségét tartalmazza: a `print_use` eseményeken egy opcionális `cost_amount` és `cost_currency` pár (ismeretlen költségnél mindkettő null). Az ezt a kulcsot még nem tartalmazó régi fájl is beolvasható; ilyenkor a nyomtatás költsége az importált vásárlás árából töltődik. Egy régebbi programverzió az ismeretlen kulcsokat figyelmen kívül hagyja, ott a tárolt költség elvész. A fájlban egy nyomtatás (`prints`) a `waste_g` és a `fail_reason` kulcsot is viszi, ha ki vannak töltve; a fájlformátum verziója nem változik. Importnál az app által nem ismert ok, vagy a sikertelen-jelöléshez nem illő érték üresen jön be. Egy régebbi verziójú app a két kulcsot eldobja.
 - **Visszaolvasás (JSON / CSV):** a fenti exportokat itt olvashatod vissza a **Fájl importálása** gombbal. A pontosan egyező profilokat nem duplikálja, tehát biztonságosan újra lefuttathatod. Azt a profilt, amelyről nem eldönthető, hogy azonos-e egy tárolttal, szintén kihagyja; az eredménysor ezeket külön számolja, és megnevezi az első hármat. A rendelés egészben kerül be, vagy sehogy: ha valamelyik tétele kihagyott profilhoz tartozik, a teljes rendelés a tekercseivel együtt kimarad, és az eredménysor jelzi. A bolt webcíme opcionális: a régebbi formátumú export webcím nélkül is visszaolvasható, a nem http vagy https értéket a rendszer webcím nélkül írja be. A webcím nem része a rendelés azonosításának, ezért ugyanaz a rendelés más webcímmel újra behozva kimarad, és a tárolt webcím megmarad. Ugyanaz a rendelés (azonos eladó, rendelésszám, dátum, pénznem, végösszeg és azonos tételek) nem kerül be újra. Pénznem miatt egy vásárlás sem marad ki, és átváltás nincs: ha az adatbázisban még nincs vásárlás és nincs választott rendszer-pénznem, egy egyetlen felkínált pénznemű mentés (például EUR) a rendszer-pénznemet arra állítja; a többi eltérő pénznemű vásárlás változatlanul kerül be, az eredménysor megszámolja, a Beállítások oldal pedig jelzi; két különböző rendelés, amely csak a fejlécen egyezik, két rendelés marad. A rendelések és a tekercsek a már meglévő profilokhoz kötődnek, de egy meglévő profil olyan tekercse, amely nem tartozik behozott rendeléshez, nem importálódik. Ha a fájlban két profil azonos SKU-val, de eltérő tulajdonsággal szerepel, és egyiket sem tárolja még az adatbázis, üres adatbázisba visszaállítva mindkettő külön profilként jön létre; ha a jelöltek között már tárolt profil is van, a sor kimarad, és az eredménysor megnevezi a kihagyott rendelés tekercseinek számát. A fájlban lévő olyan bolt webcíme, amely nem legfeljebb 2048 karakteres http vagy https link, nem marad meg: a vásárlás a cím nélkül kerül be, és az eredménysor megnevezi a vásárlást. Az eredménysor csak akkor piros, ha egyáltalán semmi nem került be, és van hiba; ha valami bekerült, a hibák semleges sorban jelennek meg.
 - **A strukturált mezők a fájlokban:** a 4. szakasz tizenkét mezője mindkét exportban benne van: a CSV-ben a `color_hexes`, `multi_color_direction`, `finish_kind`, `pattern`, `translucent`, `glow`, `transmission_distance_mm`, `country_of_origin`, `eans`, `eans_refill`, `is_refill` és `tags` oszlopként (az `sds_url` oszlop után), a JSON-ban ugyanezen a néven minden profilnál. A fájlformátum verziója nem változott: a régebbi verzióval készült export, amelyben ezek egyike sincs, hibátlanul beolvasható, és a mezők üresek maradnak, a verzió által nem ismert kulcsot pedig kihagyja. Az az érték, amely megsérti a mező szabályait (például ismeretlen országkód), nem kerül be: az a profil vagy sor az eredmény egy sora lesz, a többi profil viszont beolvasódik. A pontatlanul beírt értékeket az import rendbe teszi (a hex és az ország nagybetűs, a címkék kisbetűsek és rendezettek).
@@ -348,7 +360,7 @@ Az oldal szakaszai sorrendben:
 
 | Szakasz | Mire való |
 | --- | --- |
-| Készlet | A filament tekercsei, a **Használtam** gomb és az **Esemény rögzítése** rész az eseménynaplóval és annak **Szerkesztés** és **Törlés** gombjaival (3. és 5. szakasz) |
+| Készlet | A filament tekercsei, a **Használtam** gomb és az **Esemény rögzítése** rész az eseménynaplóval és annak **Szerkesztés** és **Törlés** gombjaival (3. és 5. szakasz). Az eseménynapló helyett egy közös lista van: a tekercs helyváltozásai (honnan → hová, az ok és a forrás) és az események együtt, legújabb nap elöl, egy napon belül előbb a mozgatások. A **Mutat** sorban a **Mind**, a **Mozgatás** vagy az **Esemény** gombbal választhatod ki, melyik sorokat látod. A mozgatási sor csak olvasható; a helyet a tekercs szerkesztésénél változtatod |
 | Teljes adatlap | A filament összes mezője, minden érték eredetével; a **szerkesztés →** link megnyitja a szerkesztőt (4. szakasz) |
 | Műszaki adatok | A mért vagy közölt tulajdonságok táblázata: **Tulajdonság**, **Érték**, **Vizsgálati módszer** és **Eredet**; adat nélkül a szakasz ezt jelzi, és a szerkesztőre mutat |
 | Nyomtatási profilok | A filamenthez mentett szeletelő-beállításaid (12. szakasz) |
@@ -394,3 +406,84 @@ Kattints a **Profil mentése** gombra. Mentett profilt a kártyáján a **Szerke
 A **Változásnapló** a jobb oldali oszlopban van, a **Források** után. Megmutatja, mikor jött létre és mikor módosult utoljára a profil, és a profil utolsó 30 eseményét, például amikor a profil létrejött vagy módosult, egy nyomtatási profilt elmentettek, egy jegyzetet vagy forrást hozzáadtak vagy töröltek, vagy egy dokumentumot feltöltöttek vagy töröltek. Az ügynök által MCP-n vagy REST-en végzett változást figyelmeztető jelvény jelöli. A tekercsek és a vásárlások eseményei nincsenek benne. Az **Adatkezelés** oldalon is van **Változásnapló** (9. szakasz).
 
 A jobb oldali oszlop alján a **Veszélyzóna** az **Anyagprofil törlése** gombot tartalmazza. A profil csak akkor törölhető, ha nem tartozik hozzá tekercs vagy vásárlási tétel. Ellenkező esetben hibaüzenet jelenik meg, és a profil megmarad. A gomb nem kér megerősítést.
+
+## 15. Tárolóhelyek
+
+A **Helyek** oldal a tárolóhelyek fája: szoba, zóna, állvány, polc, doboz, szárazdoboz, vákuumzsák, szárító, nyomtató, AMS, slot vagy egyéb. A típus csak leíró; egyedül a slotnak van szabálya: abba másik hely nem tehető. Tekercs a fa bármelyik szintjén állhat.
+
+A fában minden hely mellett a tekercsek száma áll: ha a helyen közvetlenül ugyanannyi van, mint a teljes részfában, egy szám; ha nem, akkor `közvetlen · összes`; üres ágnál „üres”. Az elfogyott és a kidobott tekercs is számít.
+
+A kijelölt helynél látszik az útvonala, a hely-kódja (ezt az export használja, átnevezéskor nem változik), az alhelyei, és a teljes részfa tekercsei tízes lapokban, a maradékkal és azzal, hogy a helyen belül hol vannak.
+
+- **Új gyökérhely** vagy **Új hely ide**: név (1-60 karakter, `/` nélkül) és típus. Egy szinten két azonos nevű hely nem lehet, a teljes útvonal legfeljebb 200 karakter.
+- **Átnevezés**: a név és a típus is módosítható; a részfa tekercseinek helyszövege követi.
+- **Áthelyezés**: az egész ág költözik; a nem választható célok szürkék, az okkal együtt. A tekercsek előzménysort kapnak.
+- **Húzással áthelyezés** (csak egér vagy érintőpad): egy helyet egy másik fölé húzhatsz, vagy a húzás közben megjelenő **Legfelső szint** sávra. Az ejtés megnyitja az Áthelyezés ablakot a céllal előre kiválasztva; a mozgatás csak ott, a jóváhagyás után történik meg. A szürke célra nem lehet ejteni, és az ok látszik. Érintőképernyőn az **Áthelyezés** gomb ugyanezt adja.
+- **Törlés**: csak olyan hely törölhető, amelyben nincs se alhely, se tekercs.
+
+Ha már van szárító (2. fejezet), az **Új hely** és az **Átnevezés** ablakban megjelenik a **Szárító** mező. Az a hely, amelynek van szárítója (saját vagy felülről örökölt), mutatja a szárító nevét és egy **Szárítás** linket a **Felszerelés** oldal szárítási szakaszára; a **Slotok** fülön az ilyen egység fejlécén ugyanez látszik.
+
+### Helyválasztó a tekercs és a vásárlás űrlapján
+
+Amint van legalább egy hely, a tekercs és a vásárlás űrlapján a tárhely mező helyválasztóvá válik (hely nélkül marad a szövegmező).
+
+- A lista minden helyet a teljes útvonalával mutat, a helyen közvetlenül lévő tekercsek számával; üres ágnál „üres”.
+- A kereső az útvonalban keres, ékezet és kis-nagybetű nélkül is (a „zsak” megtalálja a „Zsák”-ot). Billentyűzettel: a lefelé nyíl nyitja, a nyilak lépnek, az Enter választ, az Esc bezár.
+- **Nincs hely**: a tekercs egyik helyen sincs.
+- **+ Új hely…**: név, típus és szülő megadásával helyben létrehoz egy helyet, és ki is választja. Az űrlapot nem küldi el, a beírt adatok megmaradnak.
+- Ha egy tekercs helyszövege egyetlen helyet sem nevez meg, a szöveg „nincs a fában” jelöléssel látszik, és mentéskor megmarad, amíg mást nem választasz.
+- A foglalt slot nem választható: a lista a benne lévő tekercs kódját mutatja („foglalt: FC-0031”). A tekercs saját slotja választható marad.
+- Új vásárlásnál a mező az utoljára használt hellyel indul (slot nem lehet alapérték). Vásárlás módosításakor a hely csak az újonnan keletkező tekercsekre vonatkozik, és üresen indul.
+
+Az űrlapokon kívül (ügynök, import) a tekercs akkor kapcsolódik egy helyhez, ha a helyszöveg a hely teljes útvonala vagy egyedi neve.
+
+### Slotok fül
+
+A Helyek oldal második füle (**Slotok**) azt mutatja, mi van most betöltve. Egy slotban (AMS slot, külső tartó) egyszerre egy bontatlan vagy nyitott tekercs lehet. A slotok egységenként (pl. AMS) és nyomtatónként („Külső tartók”) csoportosítva látszanak; a **+ Külső tartó** kártya sorszámozott slotot vesz fel közvetlenül a nyomtató alá. Más slotot a Fa fülön vehetsz fel.
+
+Egy betöltött slot kártyáján látszik a tekercs, a maradék (20% alatt figyelmeztető színnel), az utolsó szárítás és az, hogy kivételkor hova kerül vissza.
+
+- **Betöltés**: kereshető lista a slotban nem lévő bontatlan és nyitott tekercsekkel, a nyitottak elöl. Bontatlannál a „Megbontva ma” alapból be van jelölve. Ha a tekercsnek nincs helye, és olyan korábbi helye sem, ahova visszakerülhetne, megkérdezi, hova kerüljön vissza.
+- **Csere** és **Kivesz**: a „Vissza ide” alapból az a hely, ahonnan a tekercs a slotba került; „Nincs hely megadva” is választható. A lemért maradék nem kötelező; ha megadod, mérésként rögzül.
+- **Elfogyott**: egy kattintás. A tekercs a slotban marad, a slot újra tölthető, a következő betöltés kiveszi.
+- **Visszavonás**: a legutóbbi művelet vonható vissza, amíg az oldalon vagy, és közben sem a tekercs, sem a slot nem változott. A rögzített esemény törlődik, a tekercs visszakerül; a mozgatási előzményben mindkét irány megmarad, és a visszavonás sorainak oka **visszavonás**.
+
+Ha egy visszavont „üres” jelölés miatt két tekercs van egy slotban, a kártya jelzi, és mindkettő kivehető.
+
+### A szöveges helyek átvétele
+
+A fa előtt beírt helyek szövegek maradnak, amíg át nem veszed őket. Amíg van ilyen tekercs, a Fa fülön egy sáv írja ki a számukat; a **Helyek átvétele** link mellette mindig elérhető. Magától semmi nem történik:
+
+1. **Szöveges helyek.** Minden különböző szöveg egy sor (a csak kis- és nagybetűben vagy szóközben eltérő írásmód egy sor), a tekercsek számával. Soronként választhatsz: **Új gyökérhely** (a teljes szöveg a név; `/` jelet tartalmazó szövegnél nem választható), **Útvonal bontása „/” mentén** (a hiányzó szintek létrejönnek, az új első szint szoba, a mélyebbek „egyéb”; a típus később átírható), **Meglévő hely** (például a Fa fülön felvett slotok egyike) vagy **Marad szöveg**. Az oldal javaslatot is ad. Az azonos nevű meglévő helyet használja, nem készít róla másolatot.
+2. **Tárolási módból zsák** (nem kötelező). A kijelölt tárolási módú, bontatlan és nyitott tekercsek mindegyike saját vákuumzsákot kap („Zsák 0001” és tovább) a mostani helye alatt. Nem kap zsákot, ami már zsákban vagy slotban van, vagy aminek a helye szöveg marad; az előnézet kiírja az okát. A tárolási mód szövege megmarad. A slotba kerülő bontatlan tekercs bontatlan marad, mert az átvétel csak azt rögzíti, hol van már; az előnézet egy sorban megnevezi ezeket a tekercseket.
+3. **Előnézet készítése**, majd **Alkalmazás egy lépésben**. Az előnézet mutatja az új helyeket, a hozzárendeléseket, a zsákokat és azt, ami marad; nélküle semmi nem íródik. Ha hiba van (két tekercs egy slotba, 60 karakternél hosszabb név, 200-nál hosszabb útvonal), az egész nem fut le. Vagy minden beíródik, vagy semmi, tekercsenként egy előzménysorral, és bármikor újra futtatható.
+
+A demo tekercsek kimaradnak.
+
+### Zsákok és tömeges mozgatás
+
+A vákuumzsák a fában egy tárolóhely, típusa „zsák”. Egy zsákba bontatlan vagy nyitott tekercs kerülhet; a zsák a saját helyén áll, a tekercsei a zsákban. Üres vagy elfogyott tekercs nem kerül zsákba.
+
+A tekercslistákon (a Katalógusban, a filament oldal tekercseinél és a Helyek oldalon) minden sor elé jelölőnégyzet kerül. Egyesével vagy az oldal összes sorát egyszerre lehet jelölni; a jelölt darabszám a kijelölő sávban látszik, és a sáv indítja a műveleteket:
+
+- **Áthelyezés**: a jelölt tekercsek egy megadott helyre kerülnek. Slotba így nem kerül tekercs: a slotot a Slotok fülön töltöd.
+- **Zsákba**: a jelölt tekercsek egy új zsákba vagy egy meglévő zsákba kerülnek. Új zsáknál a név alapból a helyhez tartozó alapnév (pl. „Zsák 0002”), ezt átírhatod; üresen hagyva a következő szabad nevet kapja. Ha nem választasz helyet, a zsák oda kerül, ahol a tekercs van; ha a tekercs már zsákban van, a zsák szülőhelyére.
+- **Zsák felbontása**: a jelölt zsákok törlődnek, a címke-kódjuk megszűnik, a tekercseik a zsák helyére kerülnek. A jelöletlen tekercsek is oda kerülnek.
+
+A tekercs kártyáján látszik, melyik zsákban van és mióta, a zsáktársainak kódjai, és van **Kivétel a zsákból** művelet.
+
+A Slotok fülön a „Zsákba teszem” jelölő három választót ad: **ugyanabba a zsákba**, ahonnan a tekercs a slotba került (ez alapból be van jelölve, ha a tekercs zsákból jött; ilyenkor a „Vissza ide” a zsák szülőhelye, és zárolt, mert a hely a zsáké); **üres zsákba**, ha a fában van üres zsák; vagy **új zsákba** a megadott helyen, alapnévvel. Zsákból nem jött tekercs kivételekor a jelölő alapból ki van kapcsolva. Zsákba csak üres zsák kerülhet: ha benne már tekercs vagy hely van, a zsák nem választható. Zsák nem kerülhet zsákba.
+
+### Címkék
+
+A helynek és a tekercsnek is van QR-kódos címkéje. A **Címke** gomb a Helyek oldal kijelölt helyénél, a filament oldalán a tekercsnél, és a címkéről megnyíló két oldalon van. Ha egy helyben további helyek vannak, ott a **Címkék az alhelyekkel is** gomb is látszik: ez mindet egy oldalon nyitja meg. Ha a katalógus tekercs-táblájában vagy egy hely tekercs-listájában tekercseket jelölsz ki, a kijelölősáv **Címkék** gombja a kijelölt tekercsek címkéit nyitja meg.
+
+- **Mi van rajta.** Mindig a QR-kód és egy nagy sor: helynél a név, tekercsnél a kód (`FC-0001`). A kis sorok a **Mezők** alatt egyenként kikapcsolhatók. Helynél: a fölötte lévő helyek (a hosszú útvonal az elejéből vágódik), a típus és a hely-kód. Vákuumzsáknál csak a hely-kód, mert a tartalma és a helye változik. Tekercsnél: a gyártó, az anyag és a szín, az átmérő és a nettó súly; a fúvóka, az asztal és a szárítás hőfoka akkor kerül rá, ha bejelölöd. A ki nem férő szöveg levágódik.
+- **A címkeoldal** úgy mutatja a címkéket, ahogy nyomtatódnak, a QR-kódban lévő címet és a **Nyomtatás** gombot, amelyen látszik, hány címke megy a nyomtatóra. A helyek, a tekercsek és a zsákok külön fülön vannak, és egy nyomtatás a nyitott fület viszi: zsák csak a **Zsákok** fülről nyomtatódik. Minden címke 1-9 példányban kérhető. Egyszerre legfeljebb 200 hely és tekercs jelölhető ki.
+- **Mód és méret.** A **Tekercses** mód oldalanként egy címkét nyomtat 62 × 29, 50 × 30 vagy 40 × 30 mm-es lapra. Az **A4-es ív** 21 (63,5 × 38,1 mm), 14 (99,1 × 38,1 mm) vagy 65 (38,1 × 21,2 mm) címkés ívet tölt ki; az előnézeten egy helyre kattintva onnan kezdődik, így a félig használt ív is befejezhető. Az **Egyedi** saját méretet fogad: tekercsen oldalanként 20-150 mm; íven oszlop (1-20), sor (1-40), legalább 10 mm-es címke, margók (üresen a rács középre kerül) és hézagok (legfeljebb 50 mm). A módot, a méretet és a mezőket ez a böngésző megjegyzi.
+- **Kis címkék.** 40 mm-nél keskenyebb vagy 22 mm-nél alacsonyabb címkére csak a QR-kód és a kód kerül. Figyelmeztetést látsz, ha a QR-kód olyan kicsi, hogy a telefon nehezen olvassa.
+- **Nyomtatás.** A méretarány legyen 100%, és a nyomtató meghajtójában is ugyanez a papírméret; csak a címkék nyomtatódnak. A **Teszt-lap** a címkék körvonalát és egy ismert hosszúságú vonalat nyomtat (50 mm, 54 mm-nél keskenyebb címkén rövidebb): illeszd a matricára vagy az ívre, és mérd meg a vonalat, mielőtt matricát fogyasztasz.
+- **A cím.** A QR-kód a `<alapcím>/l/<hely-kód>` vagy a `<alapcím>/s/<tekercs-kód>` oldalt nyitja meg. Az alapcímet a címkeoldalon, **A QR-ba kerülő alapcím** mezőben, vagy a Beállítások oldal **Címkék alapcíme** kártyáján add meg; mindkettő ugyanazt a beállítást menti (`http` vagy `https`, gépnév és port, útvonal nélkül). Amíg üres, a címkére az a cím kerül, amin az oldalt nézed. Figyelmeztetést látsz, ha a telefon nem tudná használni a címet. Ugyanez a cím NFC tagre is írható.
+- **Mit nyit meg a beolvasás.** Helynél a benne lévő helyeket és minden tekercset benne vagy alatta. Tekercsnél a maradékot, a helyét, az utolsó szárítást, a **Szárítás rögzítése** gombot, és a tekercskártya mozgatásait: a **Zsákba teszem** gombot (ha bontatlan vagy nyitott, és még nincs zsákban), a **Visszarakom ide** gombot (a hely, ahonnan került, ha máshol van) és az **Áthelyezés máshová** gombot.
+
+Hogy a telefonod elérje ezeket az oldalakat, lásd: [Címkék beolvasása telefonnal](3-operations.md#címkék-beolvasása-telefonnal).

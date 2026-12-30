@@ -12,6 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
+import { copyStandalone } from "./win/copy-standalone.cjs";
 
 // Rögzített futtató. Frissítéskor a verziót ÉS a SHA256-ot is cseréld (https://nodejs.org/dist/v<verzió>/SHASUMS256.txt).
 const NODE_VERSION = "22.23.5";
@@ -67,12 +68,12 @@ function assembleApp() {
   fs.rmSync(zipFile, { force: true });
   const app = path.join(outDir, "app");
   fs.mkdirSync(app, { recursive: true });
-  // dereference: a Turbopack a külső csomagokra (better-sqlite3-<hash>) abszolút symlinket tesz a .next/node_modules alá
-  fs.cpSync(path.join(root, ".next", "standalone"), app, { recursive: true, dereference: true });
+  // a build linkjei helyén valódi fájlok (lásd win/copy-standalone.cjs)
+  copyStandalone(root, app);
   fs.cpSync(path.join(root, ".next", "static"), path.join(app, ".next", "static"), { recursive: true });
   if (fs.existsSync(path.join(root, "public"))) fs.cpSync(path.join(root, "public"), path.join(app, "public"), { recursive: true });
   fs.cpSync(path.join(root, "drizzle"), path.join(app, "drizzle"), { recursive: true });
-  fs.copyFileSync(path.join(root, "scripts", "win", "launcher.cjs"), path.join(app, "launcher.cjs"));
+  for (const file of ["launcher.cjs", "lan.cjs"]) fs.copyFileSync(path.join(root, "scripts", "win", file), path.join(app, file));
 
   // Ami nem kell a csomagba: más platformok natív binárisai, a (nem használt) képoptimalizáló, esetleges .env
   let nativeCopies = 0;
@@ -132,11 +133,12 @@ async function addRuntime() {
 
 // ── 4. indító + leírás ───────────────────────────────────────────────────────
 function addLauncherFiles() {
-  step("start.bat, stop.bat, README.txt, licencek");
+  step("start.bat, stop.bat, lan-on.bat, lan-off.bat, README.txt, licencek");
   const crlf = (s) => s.replace(/\r?\n/g, "\r\n");
   // A .bat CRLF nélkül hibásan ugrik a címkékre; BOM NEM kerülhet bele (a cmd parancsnak nézné).
-  fs.writeFileSync(path.join(outDir, "start.bat"), crlf(fs.readFileSync(path.join(root, "scripts", "win", "start.bat"), "utf8")));
-  fs.writeFileSync(path.join(outDir, "stop.bat"), crlf(fs.readFileSync(path.join(root, "scripts", "win", "stop.bat"), "utf8")));
+  for (const bat of ["start.bat", "stop.bat", "lan-on.bat", "lan-off.bat"]) {
+    fs.writeFileSync(path.join(outDir, bat), crlf(fs.readFileSync(path.join(root, "scripts", "win", bat), "utf8")));
+  }
   const readme = fs.readFileSync(path.join(root, "scripts", "win", "README.txt"), "utf8")
     .replaceAll("{{VERSION}}", pkg.version).replaceAll("{{NODE}}", NODE_VERSION).replaceAll("{{PORT}}", String(FIRST_PORT));
   // BOM: a régebbi Jegyzettömb így biztosan UTF-8-ként nyitja meg
