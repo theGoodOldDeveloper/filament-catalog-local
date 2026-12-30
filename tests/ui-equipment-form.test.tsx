@@ -17,6 +17,9 @@ const actions = vi.hoisted(() => ({
   ),
   clearPrinterAction: vi.fn(async () => undefined),
   clearDryerAction: vi.fn(async () => undefined),
+  addDryerAction: vi.fn(async () => ({ ok: false, errors: [] as string[] })),
+  updateDryerAction: vi.fn(async () => ({ ok: false, errors: [] as string[] })),
+  deleteDryerAction: vi.fn(async () => undefined),
 }));
 vi.mock("@/app/equipment-actions", () => actions);
 vi.mock("next/link", async () => ({ default: (await import("./next-stubs")).LinkStub }));
@@ -178,6 +181,54 @@ describe("the equipment form: clearing", () => {
     fireEvent.click(screen.getByRole("button", { name: t("equipment.clear") }));
     await waitFor(() => expect(actions.clearPrinterAction).toHaveBeenCalledTimes(1));
     expect(actions.savePrinterAction).not.toHaveBeenCalled();
+  });
+
+  it("a saved dryer names its places and is cleared only after the second question, which says what goes with it", async () => {
+    const dryers = [
+      { ...SAVED_DRYER, id: 1, isDefault: true },
+      { ...SAVED_DRYER, id: 2, isDefault: false, name: "DEMO Second" },
+    ];
+    const places = [{ id: 7, path: "DEMO Room / Unit", dryerId: 1 }];
+    const { container } = renderLocalized(<EquipmentForms equipment={SAVED_BOTH} dryers={dryers} places={places} />, "en");
+    const card = within(dryerForm(container));
+    expect(card.getByRole("link", { name: "DEMO Room / Unit" }).getAttribute("href")).toBe("/locations?id=7");
+    expect(card.getByRole("link", { name: t("equipment.dryer.dryFrom") }).getAttribute("href")).toBe("/equipment?place=7#dry-from");
+    // the card of a dryer no place is bound to offers no drying, and says where it can be bound
+    const unbound = container.querySelectorAll("form")[2] as HTMLFormElement;
+    const second = within(unbound);
+    expect(unbound.textContent).toContain(t("equipment.dryer.boundNone"));
+    expect(unbound.textContent).toContain(t("equipment.dryer.boundAny").replace(/<\/?0>/g, ""));
+    expect(second.getByRole("link", { name: t("nav.locations") }).getAttribute("href")).toBe("/locations");
+    expect(card.queryByRole("link", { name: t("nav.locations") })).toBeNull();
+    expect((second.getByRole("button", { name: t("equipment.dryer.dryFrom") }) as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.click(card.getByRole("button", { name: t("equipment.clear") }));
+    expect(actions.clearDryerAction).not.toHaveBeenCalled();
+    const question = card.getByRole("alert").textContent;
+    expect(question).toContain(t("equipment.dryer.confirm.heir", { name: "DEMO Dryer", heir: "DEMO Second" }));
+    expect(question).toContain(t("equipment.dryer.confirm.unbind", { places: "DEMO Room / Unit" }));
+    fireEvent.click(card.getByRole("button", { name: t("common.cancel") }));
+    expect(card.queryByRole("alert")).toBeNull();
+
+    fireEvent.click(card.getByRole("button", { name: t("equipment.clear") }));
+    await act(async () => {
+      fireEvent.click(card.getByRole("button", { name: t("equipment.clear") }));
+    });
+    expect(actions.clearDryerAction).toHaveBeenCalledTimes(1);
+    expect(card.queryByRole("alert")).toBeNull();
+  });
+
+  it("the question of a removal says why the heir takes over, and what is missing when no dryer is left", () => {
+    const heir = t("equipment.dryer.confirm.heir", { name: "DEMO Dryer", heir: "DEMO Second" });
+    const last = t("equipment.dryer.confirm.last", { name: "DEMO Dryer" });
+    // the reason of the choice (the oldest of the others) and what stops working, not only the fact
+    expect(heir).toContain("added first");
+    expect(last).toContain("Tuttirial");
+    const only = [{ ...SAVED_DRYER, id: 1, isDefault: true }];
+    const { container } = renderLocalized(<EquipmentForms equipment={SAVED_BOTH} dryers={only} places={[]} />, "en");
+    const card = within(dryerForm(container));
+    fireEvent.click(card.getByRole("button", { name: t("equipment.clear") }));
+    expect(card.getByRole("alert").textContent).toContain(last);
   });
 
   it("after the saved printer is cleared the form starts empty again, even with text typed before", async () => {
