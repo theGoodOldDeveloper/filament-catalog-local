@@ -29,7 +29,7 @@ export {
   purchaseUpdateInput,
   spoolIsTouched,
 } from "./purchase-update";
-export { listPurchaseSuggestions } from "./purchase-suggestions";
+export { lastUsedLocationId, listPurchaseSuggestions } from "./purchase-suggestions";
 export type { PurchaseSuggestions } from "./purchase-suggestions";
 export type {
   BlockReason,
@@ -45,6 +45,7 @@ export { applySpoolEventChange, planSpoolEventChange } from "./spool-event-updat
 export type { EventView, SpoolEventChange, SpoolEventPlan } from "./spool-event-update";
 export { BASE_EVENT_STATE, deriveSpoolState, eventInputFromRow, spoolDrift } from "./spool-state";
 export type { EventInput, EventSnapshot, SpoolEventState } from "./spool-state";
+export { spoolMovesOf } from "./spool-moves";
 export { spoolCost } from "./cost";
 export type { SpoolCost } from "./cost";
 export { applyPrintCostRecalc, planPrintCostRecalc } from "./print-recalc";

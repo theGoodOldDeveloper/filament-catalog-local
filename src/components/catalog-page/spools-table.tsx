@@ -9,6 +9,7 @@ import type { TFn } from "@/i18n/core";
 import type { DryingAdvice } from "@/lib/drying-advice";
 import { lastDryingLine } from "@/lib/last-drying";
 import type { CatalogRow } from "@/server/catalog";
+import { SelectAllCheck, SpoolCheck } from "./spool-selection";
 
 export type SpoolRow = { s: CatalogRow["spools"][number]; p: CatalogRow["profile"] };
 
@@ -21,6 +22,25 @@ function LastDrying({ s, t, fm }: { s: SpoolRow["s"]; t: TFn; fm: Fmt }) {
       {t("spool.lastDrying")}: {line}
     </div>
   );
+}
+
+/**
+ * Where a spool is, in one word under its place text: in a bag, in a slot, or the text is not a place of the tree. A spool with no
+ * place text at all shows nothing (the dash says it), and a place of another kind shows nothing extra.
+ */
+export function PlaceBadge({ s, t }: { s: SpoolRow["s"]; t: TFn }) {
+  const label =
+    s.location === null
+      ? null
+      : s.locationId === null
+        ? t("catalog.place.none")
+        : s.locationKind === "vacbag"
+          ? t("catalog.place.inBag")
+          : s.locationKind === "slot"
+            ? t("catalog.place.inSlot")
+            : null;
+  if (!label) return null;
+  return <span className="badge ml-1.5 !px-1.5 !text-[10px] !leading-4">{label}</span>;
 }
 
 /**
@@ -44,6 +64,9 @@ export function SpoolsTable({
     <DataTable className="card overflow-x-auto !p-0" tableClassName="min-w-[980px]">
       <thead>
         <tr>
+          <th className="w-10">
+            <SelectAllCheck visible={spoolRows.map((r) => r.s.id)} />
+          </th>
           <th>{t("catalog.spools.code")}</th>
           <th>{t("catalog.col.filament")}</th>
           <th>{t("catalog.filter.status")}</th>
@@ -61,6 +84,9 @@ export function SpoolsTable({
       <tbody>
         {spoolRows.map(({ s, p }) => (
           <tr key={s.id}>
+            <td>
+              <SpoolCheck id={s.id} code={s.code} />
+            </td>
             <td className="mono">{s.code}</td>
             <td>
               <Link href={`/filaments/${p.id}#keszlet`} className="flex items-center gap-2.5 hover:text-accent-soft">
@@ -82,7 +108,10 @@ export function SpoolsTable({
             <td>
               <Gauge value={s.stockG} max={s.initialWeightG} basis={s.stockBasis} />
             </td>
-            <td className="text-muted">{s.location ?? "—"}</td>
+            <td className="text-muted">
+              {s.location ?? "—"}
+              <PlaceBadge s={s} t={t} />
+            </td>
             <td className="text-muted">{fm.date(s.purchasedAt)}</td>
             <td className="text-muted">{s.seller ?? "—"}</td>
             <td className="tabular-nums">

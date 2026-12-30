@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.6",
+  "schema_version": "1.13",
   "validation": "advisory",
   "capabilities": [
     {
@@ -13,7 +13,7 @@
         "openWorldHint": false
       },
       "client_ref": true,
-      "input_fingerprint": "54e51f27e24e672c"
+      "input_fingerprint": "cedb773a2edfc10b"
     },
     {
       "name": "spool_update",
@@ -26,7 +26,7 @@
         "openWorldHint": false
       },
       "client_ref": false,
-      "input_fingerprint": "ec21d66ca5322b1d"
+      "input_fingerprint": "56856ede428df34d"
     },
     {
       "name": "spool_delete",
@@ -65,7 +65,7 @@
         "openWorldHint": false
       },
       "client_ref": true,
-      "input_fingerprint": "5f8a911954f050e8"
+      "input_fingerprint": "adee4b680efdc946"
     },
     {
       "name": "spool_event_preview",
@@ -104,7 +104,7 @@
         "openWorldHint": false
       },
       "client_ref": false,
-      "input_fingerprint": "35a6e8f1e2ce1f9a"
+      "input_fingerprint": "8765d06ad851f346"
     },
     {
       "name": "spool_get",
@@ -118,6 +118,19 @@
       },
       "client_ref": false,
       "input_fingerprint": "1ef9bdabffc38b27"
+    },
+    {
+      "name": "spool_move_history",
+      "kind": "read",
+      "method": "GET",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "731a266520920e51"
     },
     {
       "name": "print_add",
@@ -416,7 +429,7 @@
         "openWorldHint": false
       },
       "client_ref": true,
-      "input_fingerprint": "3e0331e7c686cf2b"
+      "input_fingerprint": "3d0fd97ba95d311b"
     },
     {
       "name": "purchase_update_preview",
@@ -429,7 +442,7 @@
         "openWorldHint": false
       },
       "client_ref": false,
-      "input_fingerprint": "f98e847064e47cc8"
+      "input_fingerprint": "8de0477e5a132441"
     },
     {
       "name": "purchase_update_apply",
@@ -442,7 +455,7 @@
         "openWorldHint": false
       },
       "client_ref": false,
-      "input_fingerprint": "645233c0249c3c80"
+      "input_fingerprint": "117c7e329d34e7cd"
     },
     {
       "name": "purchase_delete",
@@ -757,6 +770,45 @@
       "input_fingerprint": "6c0b858e21f3693d"
     },
     {
+      "name": "equipment_dryer_add",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": true,
+      "input_fingerprint": "b5894bba12e13a61"
+    },
+    {
+      "name": "equipment_dryer_update",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "27d0150d5f4bde61"
+    },
+    {
+      "name": "equipment_dryer_delete",
+      "kind": "destructive",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "5780a5c237eb9ff0"
+    },
+    {
       "name": "equipment_drying_thresholds_save",
       "kind": "write",
       "method": "POST",
@@ -794,6 +846,149 @@
       },
       "client_ref": false,
       "input_fingerprint": "25c7d85c859a6f78"
+    },
+    {
+      "name": "location_tree",
+      "kind": "read",
+      "method": "GET",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "25e8d011e6d9045f"
+    },
+    {
+      "name": "location_get",
+      "kind": "read",
+      "method": "GET",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "1160ee40fcdd2b50"
+    },
+    {
+      "name": "location_save",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": true,
+      "input_fingerprint": "6a2a71b8070d2cf7"
+    },
+    {
+      "name": "location_move",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "c9531cecd152cb97"
+    },
+    {
+      "name": "location_delete",
+      "kind": "destructive",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "673e8ec01d09573e"
+    },
+    {
+      "name": "spool_move",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": true,
+      "input_fingerprint": "c6ac95c15efb89e8"
+    },
+    {
+      "name": "location_convert_preview",
+      "kind": "read",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "ea717cbf40d89d65"
+    },
+    {
+      "name": "location_convert_apply",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "eadaf6506616b149"
+    },
+    {
+      "name": "location_bag_create",
+      "kind": "write",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": true,
+      "input_fingerprint": "262905a819238770"
+    },
+    {
+      "name": "location_bag_open",
+      "kind": "destructive",
+      "method": "POST",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "673e8ec01d09573e"
+    },
+    {
+      "name": "slot_list",
+      "kind": "read",
+      "method": "GET",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "client_ref": false,
+      "input_fingerprint": "9c0cc607613b86f6"
     },
     {
       "name": "describe",

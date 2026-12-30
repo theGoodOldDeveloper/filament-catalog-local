@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
+import { SpoolSelectionProvider } from "@/components/catalog-page/spool-selection";
 import { SpoolsTable, type SpoolRow } from "@/components/catalog-page/spools-table";
 import { DryingBadge } from "@/components/drying-badge";
 import { FilamentSpools } from "@/components/filament-page/spools";
@@ -168,7 +169,9 @@ describe("catalog: the spool table", () => {
 
   it("shows the badge only on the spool that is advised, in the row of that spool", async () => {
     const dom = await toDom(
-      <SpoolsTable spoolRows={rows} returnTo="/catalog" advice={adviceFor(rows)} t={tFor("en")} fm={makeFormat("en")} />,
+      <SpoolSelectionProvider>
+        <SpoolsTable spoolRows={rows} returnTo="/catalog" advice={adviceFor(rows)} t={tFor("en")} fm={makeFormat("en")} />
+      </SpoolSelectionProvider>,
       "en",
     );
     const trs = Array.from(dom.querySelectorAll("tbody tr"));
@@ -182,7 +185,9 @@ describe("catalog: the spool table", () => {
 
   it("passes the notice to the use form of the advised spool only", async () => {
     const dom = await toDom(
-      <SpoolsTable spoolRows={rows} returnTo="/catalog" advice={adviceFor(rows)} t={tFor("en")} fm={makeFormat("en")} />,
+      <SpoolSelectionProvider>
+        <SpoolsTable spoolRows={rows} returnTo="/catalog" advice={adviceFor(rows)} t={tFor("en")} fm={makeFormat("en")} />
+      </SpoolSelectionProvider>,
       "en",
     );
     const notice = NOTICE_31;
@@ -206,6 +211,7 @@ describe("filament page: the spool list", () => {
       <FilamentSpools
         spools={list}
         events={[]}
+        moves={[]}
         items={[]}
         purchases={[]}
         allItems={[]}
@@ -213,6 +219,8 @@ describe("filament page: the spool list", () => {
         netWeightG={1000}
         drying={{ tempC: null, hours: null }}
         advice={advice}
+        places={[]}
+        bags={new Map()}
         hidden={null}
         t={tFor("en")}
         fm={fm}
