@@ -23,6 +23,41 @@ export const exportFileSchema = z.object({
       }),
     )
     .default([]),
+  // The dryers (optional). Loose on purpose, like the places: the importer checks each row with the rules of the dryer list.
+  dryers: z
+    .array(
+      z.object({
+        // any value, or none: a key a row leaves out must not refuse the file
+        name: z.unknown().optional(),
+        min_c: z.unknown().optional(),
+        max_c: z.unknown().optional(),
+        zones: z.unknown().optional(),
+        capacity_spools: z.unknown().optional(),
+        power_w: z.unknown().optional(),
+        default: z.unknown().optional(),
+      }),
+    )
+    .max(100)
+    .default([]),
+  // The storage places (optional). Loose on purpose: a place that breaks a rule (name, length, parent) is left out and named
+  // by the importer, it does not refuse the file.
+  locations: z
+    .array(
+      z.object({
+        ref: z.number(),
+        parent_ref: z.number().nullish(),
+        name: z.string(),
+        kind: z.string().nullish(),
+        code: z.string().nullish(),
+        sort_order: z.number().int().nullish(),
+        notes: z.string().nullish(),
+        // the printer and the dryer by name, as the prints name their printer
+        printer: z.string().nullish(),
+        dryer: z.string().nullish(),
+      }),
+    )
+    .max(5000)
+    .default([]),
   profiles: z
     .array(
       z.object({
@@ -121,6 +156,22 @@ export const exportFileSchema = z.object({
         opened_at: z.string().nullish(),
         last_measured_at: z.string().nullish(),
         location: z.string().nullish(),
+        location_ref: z.number().nullish(),
+        // the history of the spool's place (optional); source and reason are any string, an unknown one gets the default
+        moves: z
+          .array(
+            z.object({
+              at: z.string(),
+              from_ref: z.number().nullish(),
+              to_ref: z.number().nullish(),
+              from_path: z.string().nullish(),
+              to_path: z.string().nullish(),
+              source: z.string().nullish(),
+              actor: z.string().nullish(),
+              reason: z.string().nullish(),
+            }),
+          )
+          .default([]),
         storage_method: z.string().nullish(),
         moisture_state: z.string().nullish(),
         notes: z.string().nullish(),
