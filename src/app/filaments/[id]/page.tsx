@@ -21,7 +21,9 @@ import { FilamentSpecs } from "@/components/filament-page/specs";
 import { FilamentSpools } from "@/components/filament-page/spools";
 import { getUploadMaxBytes } from "@/server/app-settings";
 import { getDryingThresholds } from "@/server/drying-settings";
+import { pickerPlaces } from "@/server/location-view";
 import { getProfileFull } from "@/server/profiles";
+import { bagNamesOf, bagParentsOf, bagsOfSpools } from "@/server/stock/spool-bags";
 
 type SP = Promise<{ ok?: string; err?: string }>;
 
@@ -48,6 +50,7 @@ export default async function FilamentPage({ params, searchParams }: { params: P
     provenance: prov,
     spools,
     events,
+    moves,
     purchases,
     items,
     allItems,
@@ -65,6 +68,14 @@ export default async function FilamentPage({ params, searchParams }: { params: P
   const thresholds = getDryingThresholds();
   const advice = dryingAdviceMap(p, spools, thresholds, new Date());
   const moisture = moistureOf(p, thresholds);
+  // what a new bag of a spool starts with, as the table's bag dialog: the place the domain picks, and the default name under each
+  // place (a bag is not a place for a bag)
+  const places = pickerPlaces();
+  const spoolIds = spools.map((s) => s.id);
+  const bagDefaults = {
+    parents: bagParentsOf(spoolIds),
+    names: bagNamesOf([null, ...places.filter((pl) => pl.kind !== "vacbag").map((pl) => pl.id)]),
+  };
 
   return (
     <>
@@ -83,6 +94,7 @@ export default async function FilamentPage({ params, searchParams }: { params: P
           <FilamentSpools
             spools={spools}
             events={events}
+            moves={moves}
             items={items}
             purchases={purchases}
             allItems={allItems}
@@ -90,6 +102,9 @@ export default async function FilamentPage({ params, searchParams }: { params: P
             netWeightG={p.netWeightG}
             drying={{ tempC: p.dryingTempC, hours: p.dryingTimeH }}
             advice={advice}
+            places={places}
+            bags={bagsOfSpools(spoolIds)}
+            bagDefaults={bagDefaults}
             hidden={hidden}
             t={t}
             fm={fm}

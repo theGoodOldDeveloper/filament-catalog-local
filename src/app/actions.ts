@@ -7,6 +7,7 @@ import { getT } from "@/i18n/server";
 import { FIELDS, ORIGINS, type Origin } from "@/lib/fields";
 import type { FormState } from "@/lib/form-state";
 import type { PurchaseReviewState } from "@/lib/purchase-review";
+import { SAFE_RETURN } from "@/lib/safe-return";
 import type { SpoolEventReviewState } from "@/lib/spool-event-review";
 import { createProfileFromCatalog, readCatalogHidden } from "@/server/catalogdb/save";
 import { loadDemo, removeDemo } from "@/server/demo";
@@ -168,6 +169,9 @@ export async function deletePrintProfileAction(fd: FormData) {
 
 // ---- tekercsek --------------------------------------------------------------------------
 
+/** The place picker sends `locationId` for a place of the tree and `location` for a text, never both. */
+const pickedPlace = (fd: FormData): number | undefined => (str(fd, "locationId") === "" ? undefined : int(fd, "locationId"));
+
 const spoolFields = (fd: FormData) => ({
   status: (str(fd, "status") || "sealed") as "sealed",
   initialWeightG: str(fd, "initialWeightG"),
@@ -176,6 +180,7 @@ const spoolFields = (fd: FormData) => ({
   receivedAt: str(fd, "receivedAt"),
   openedAt: str(fd, "openedAt"),
   location: str(fd, "location"),
+  locationId: pickedPlace(fd),
   storageMethod: str(fd, "storageMethod"),
   moistureState: str(fd, "moistureState"),
   notes: str(fd, "notes"),
@@ -193,21 +198,18 @@ export async function deleteSpoolAction(fd: FormData) {
   const id = int(fd, "profileId");
   await guard(`/filaments/${id}`, "#keszlet", "spool.deleted", () => deleteSpool(int(fd, "spoolId")));
 }
-/** A katalógusból indított űrlap oda tér vissza (csak /catalog és szűrő-paraméterei engedettek). */
-const SAFE_RETURN = /^\/catalog(\?[A-Za-z0-9_=&%.,+-]*)?$/;
-
 export async function addSpoolEventAction(fd: FormData) {
   const id = int(fd, "profileId");
   const ret = str(fd, "returnTo");
-  const toCatalog = SAFE_RETURN.test(ret);
+  const toReturn = SAFE_RETURN.test(ret);
   const input = readEventInput(fd, todayIso());
   // An event that goes last is written as always. One dated before a stored event recalculates the later events and the spool,
   // so it is NOT written here: it goes to the summary, and only the approval there writes it. A form that fails to read (bad
   // date, missing amount) falls through to the write below, which reports the same error as ever.
   const spoolId = Number(str(fd, "spoolId"));
   if (Number.isInteger(spoolId) && spoolId > 0 && eventNeedsReview(spoolId, input))
-    forward(eventReviewUrl(id, spoolId, { kind: "add", input }, toCatalog ? ret : ""));
-  await guard(toCatalog ? ret : `/filaments/${id}`, toCatalog ? "" : "#keszlet", "spool.eventAdded", () =>
+    forward(eventReviewUrl(id, spoolId, { kind: "add", input }, toReturn ? ret : ""));
+  await guard(toReturn ? ret : `/filaments/${id}`, toReturn ? "" : "#keszlet", "spool.eventAdded", () =>
     addSpoolEvent(int(fd, "spoolId"), input),
   );
 }
@@ -242,9 +244,9 @@ export async function applySpoolEventChangeAction(_prev: SpoolEventReviewState, 
   }
   revalidatePath("/", "layout");
   const ret = str(fd, "returnTo");
-  const toCatalog = SAFE_RETURN.test(ret);
+  const toReturn = SAFE_RETURN.test(ret);
   const done = (await getT()).t("spool.eventChanged");
-  if (toCatalog) back(ret, "ok", done);
+  if (toReturn) back(ret, "ok", done);
   back(`/filaments/${int(fd, "profileId")}`, "ok", done, "#keszlet");
 }
 
@@ -278,6 +280,7 @@ function readPurchaseForm(fd: FormData) {
     notes: str(fd, "notes"),
     receivedAt: str(fd, "receivedAt"),
     location: str(fd, "location"),
+    locationId: pickedPlace(fd),
     items: purchaseFormItems.parse(JSON.parse(str(fd, "items") || "[]")).map((i) => ({ ...i, id: i.id ?? null })),
   };
 }
