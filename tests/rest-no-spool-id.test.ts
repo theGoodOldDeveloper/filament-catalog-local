@@ -5,6 +5,7 @@ import { createApiToken } from "@/server/api-tokens/store";
 import { saveRestEnabled } from "@/server/app-settings";
 import { getCapability } from "@/server/capabilities";
 import { ERROR_CODES } from "@/server/error-codes";
+import { createLocation } from "@/server/locations";
 import { exposedTools } from "@/server/mcp/protocol";
 import { handleRestRequest } from "@/server/rest/endpoint";
 import { addSpoolEvent } from "@/server/stock";
@@ -106,6 +107,7 @@ describe("no REST answer shows the id of a spool", () => {
     answers.push(print);
     // the reads that list or show a spool
     answers.push(await call("spool_get", { spool_code: s.code }));
+    answers.push(await call("spool_move_history", { spool_code: s.code }));
     answers.push(await call("spool_list"));
     answers.push(await call("profile_get", { profile_id: s.pid }));
     answers.push(await call("print_get", { print_id: (print.body as { id: number }).id }));
@@ -174,6 +176,31 @@ describe("no REST answer shows the id of a spool", () => {
     answers.push(await call("costs_projects"));
     answers.push(await call("costs_stock"));
     answers.push(await call("audit_list"));
+    // a storage place with this spool in it: the one place read that lists spools
+    const place = createLocation({ name: "Shelf A", kind: "shelf" });
+    answers.push(await call("spool_update", { spool_code: s.code, location_id: place.id }));
+    answers.push(await call("location_get", { location_id: place.id }));
+    // a slot: the move into it pushes the other spool home, so both lists of the answer hold a spool
+    const slot = createLocation({ name: "Slot A", kind: "slot" });
+    const other = newSpool({}, s.pid);
+    answers.push(await call("spool_update", { spool_code: other.code, location_id: place.id }));
+    answers.push(await call("spool_move", { moves: [{ spool_code: other.code, to_location_id: slot.id }] }));
+    const pushed = await call("spool_move", { moves: [{ spool_code: s.code, to_location_id: slot.id }] });
+    expect((pushed.body as { displaced: unknown[] }).displaced, pushed.text).toHaveLength(1);
+    answers.push(pushed);
+    answers.push(await call("slot_list"));
+    // a conversion with a bag: the preview and the carried-out plan both name spools
+    const texted = newSpool({}, s.pid);
+    answers.push(await call("spool_update", { spool_code: texted.code, location: "Attic", storage_method: "Vacuum" }));
+    const choice = { items: [{ text: "Attic", action: "new_root" }], bag_storage_methods: ["Vacuum"] };
+    const shown = await call("location_convert_preview", choice);
+    answers.push(shown);
+    const applied = await call("location_convert_apply", { ...choice, fingerprint: (shown.body as { fingerprint: string }).fingerprint });
+    expect((applied.body as { plan: { bags: unknown[] } }).plan.bags, applied.text).toHaveLength(1);
+    answers.push(applied);
+    // a bag made from a spool: its answer carries spools, and opening it is in the destructive part below
+    const bag = await call("location_bag_create", { spool_codes: [newSpool({}, s.pid).code], name: "Bag A" });
+    answers.push(bag);
 
     // the destructive tools that touch a spool: the refusal without confirm (it names what goes, by code and count) and the carried-out call
     const askAndDo = async (name: string, args: Record<string, unknown>) => {
@@ -184,6 +211,7 @@ describe("no REST answer shows the id of a spool", () => {
       answers.push(await call(name, { ...args, confirm: true }));
     };
     await askAndDo("spool_delete", { spool_code: newSpool({}, s.pid).code });
+    await askAndDo("location_bag_open", { location_id: (bag.body as { location: { id: number } }).location.id });
     const merge = [await call("print_add", { name: "M1", at: "2026-06-03", lines: [{ spool_code: s.code, used_g: 1 }] })];
     merge.push(await call("print_add", { name: "M2", at: "2026-06-04", lines: [{ spool_code: s.code, used_g: 1 }] }));
     answers.push(...merge);
